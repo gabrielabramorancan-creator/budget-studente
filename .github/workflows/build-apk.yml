@@ -152,8 +152,20 @@ jobs:
           name: BudgetStudente-APK
           path: BudgetStudente.apk
 
+      - name: Publish Android APK to Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Budget Studente (Android APK & iOS IPA)
+          body: |
+            - **Android:** scarica **BudgetStudente.apk** qui sotto direttamente sul telefono.
+            - **iPhone (consigliato senza PC):** apri https://gabrielabramorancan-creator.github.io/budget-studente/ in Safari → **Condividi** → **Aggiungi alla schermata Home**.
+            - **iPhone (con AltStore / Sideloadly):** scarica **BudgetStudente-iOS.ipa** qui sotto.
+          files: BudgetStudente.apk
+          make_latest: true
+
   build-ios:
-    runs-on: macos-latest
+    runs-on: macos-14
 
     steps:
       - name: Checkout repository
@@ -274,26 +286,10 @@ jobs:
           name: BudgetStudente-iOS-IPA
           path: BudgetStudente-iOS.ipa
 
-  publish-release:
-    needs: [ build-apk, build-ios ]
-    if: always() && (needs.build-apk.result == 'success' || needs.build-ios.result == 'success')
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Download build artifacts
-        uses: actions/download-artifact@v4
-        with:
-          path: release-files
-          merge-multiple: true
-
-      - name: Publish GitHub Release
+      - name: Attach iOS IPA to Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
           name: Budget Studente (Android APK & iOS IPA)
-          body: |
-            - **Android:** scarica **BudgetStudente.apk** qui sotto direttamente sul telefono.
-            - **iPhone (consigliato senza PC):** apri https://gabrielabramorancan-creator.github.io/budget-studente/ in Safari → **Condividi** → **Aggiungi alla schermata Home**.
-            - **iPhone (con AltStore / Sideloadly):** scarica **BudgetStudente-iOS.ipa** qui sotto.
-          files: release-files/*
+          files: BudgetStudente-iOS.ipa
           make_latest: true
