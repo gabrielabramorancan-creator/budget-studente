@@ -2,10 +2,10 @@
 <html lang="it">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#10b981" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Budget" />
   <title>Budget &amp; Risparmio Studente</title>
   <link rel="manifest" href="./manifest.json" />
@@ -59,6 +59,11 @@
     html, body {
       margin: 0;
       padding: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      touch-action: pan-y;
+      -webkit-text-size-adjust: 100%;
       background: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -74,6 +79,9 @@
     .app-shell {
       display: flex;
       min-height: 100vh;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
     }
 
     /* Desktop Sidebar */
@@ -167,6 +175,8 @@
     .main {
       flex: 1;
       width: 100%;
+      min-width: 0;
+      max-width: 100%;
       padding-bottom: calc(var(--nav-height) + 28px + env(safe-area-inset-bottom));
     }
 
@@ -179,11 +189,11 @@
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
-      padding: 12px 16px;
+      padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
     }
 
     .topbar-left {
@@ -218,8 +228,9 @@
 
     .container {
       max-width: 1040px;
+      width: 100%;
       margin: 0 auto;
-      padding: 18px 16px 24px;
+      padding: 16px 14px 24px;
     }
 
     /* Mobile Bottom Navigation */
@@ -279,6 +290,8 @@
       border-radius: var(--radius);
       padding: 18px;
       box-shadow: var(--shadow);
+      min-width: 0;
+      max-width: 100%;
     }
 
     .card + .card, .stack > * + * {
@@ -484,15 +497,19 @@
     /* Category Cards */
     .cat-grid {
       display: grid;
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       gap: 12px;
+      width: 100%;
     }
 
     .cat-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 14px 16px;
+      padding: 14px;
+      min-width: 0;
+      max-width: 100%;
+      overflow: hidden;
       transition: border-color 0.15s;
     }
 
@@ -501,37 +518,41 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
+      min-width: 0;
     }
 
     .cat-info {
       display: flex;
       align-items: center;
-      gap: 11px;
+      gap: 10px;
       min-width: 0;
+      flex: 1;
     }
 
     .cat-dot {
-      width: 38px;
-      height: 38px;
-      border-radius: 12px;
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
       display: grid;
       place-items: center;
-      font-size: 19px;
+      font-size: 18px;
       flex-shrink: 0;
     }
 
     .cat-name {
       font-weight: 700;
       font-size: 15px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      line-height: 1.25;
+      white-space: normal;
+      overflow-wrap: anywhere;
     }
 
     .cat-hint {
       font-size: 12px;
       color: var(--text-muted);
-      margin-top: 1px;
+      margin-top: 2px;
+      white-space: normal;
+      overflow-wrap: anywhere;
     }
 
     .cat-amount-wrap {
@@ -542,14 +563,14 @@
     }
 
     .cat-num-input {
-      width: 78px;
-      padding: 7px 9px;
+      width: 76px;
+      padding: 7px 8px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--surface-2);
       color: var(--text);
       font-weight: 800;
-      font-size: 15px;
+      font-size: 16px;
       text-align: right;
       outline: none;
     }
@@ -563,10 +584,11 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
       margin-top: 10px;
       font-size: 12px;
       color: var(--text-muted);
-      gap: 8px;
+      gap: 6px 10px;
     }
 
     .progress-track {
@@ -921,7 +943,7 @@
       }
       .topbar .mobile-brand { display: none; }
       .cat-grid {
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
       .two-col {
         display: grid;
@@ -935,20 +957,57 @@
     }
 
     @media (max-width: 600px) {
+      .container {
+        padding: 12px 12px 24px;
+      }
+      .card {
+        padding: 14px;
+        border-radius: 16px;
+      }
+      .hero-top {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+        margin-bottom: 14px;
+      }
+      .budget-input-box {
+        width: 100%;
+        justify-content: space-between;
+        padding: 8px 12px;
+      }
+      .budget-input-box input {
+        width: 110px;
+        font-size: 18px;
+      }
       .hero-kpis {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px;
       }
       .hero-kpi {
         display: flex;
         align-items: baseline;
         justify-content: space-between;
         gap: 10px;
+        padding: 10px 12px;
       }
       .hero-kpi-val {
-        font-size: 21px;
+        font-size: 20px;
       }
       .hero-kpi-sub {
         display: none;
+      }
+      .hero-note {
+        font-size: 12px;
+      }
+      .field input, .field select {
+        font-size: 16px;
+      }
+      .cat-card {
+        padding: 12px;
+      }
+      .cat-num-input {
+        width: 72px;
+        font-size: 16px;
       }
     }
   </style>
@@ -1046,10 +1105,10 @@
             <div class="section-head">
               <div>
                 <h2 class="section-title">Budget per Categoria</h2>
-                <p class="section-sub">Regola i budget delle varie voci (precaricati dal tuo PDF Studente Padova)</p>
+                <p class="section-sub">Imposta quanto vuoi destinare a ciascuna voce di spesa</p>
               </div>
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <button class="btn btn-ghost btn-sm" onclick="resetPdfDefaults()">↺ Ripristina PDF</button>
+                <button class="btn btn-ghost btn-sm" onclick="resetPdfDefaults()">↺ Ripristina</button>
                 <button class="btn btn-primary btn-sm" onclick="openCategoryModal()">+ Nuova Voce</button>
               </div>
             </div>
@@ -1215,7 +1274,7 @@
             <div class="section-head">
               <div>
                 <h2 class="section-title">Obiettivi di Risparmio</h2>
-                <p class="section-sub">Scopri in quanti mesi raggiungi i tuoi traguardi (inclusi gli Upgrade Tattici del PDF)</p>
+                <p class="section-sub">Aggiungi i tuoi traguardi e scopri in quanti mesi puoi raggiungerli</p>
               </div>
               <button class="btn btn-primary btn-sm" onclick="openGoalModal()">+ Nuovo Obiettivo</button>
             </div>
@@ -1376,7 +1435,7 @@
           <input type="file" accept=".json,application/json" style="display:none;" onchange="importBackup(event)" />
         </label>
         <hr style="border:none;border-top:1px solid var(--border);margin:4px 0;" />
-        <button class="btn btn-danger-ghost" style="width:100%;" onclick="resetAllData()">🗑️ Azzera tutto e torna ai dati PDF</button>
+        <button class="btn btn-danger-ghost" style="width:100%;" onclick="resetAllData()">🗑️ Azzera tutti i dati</button>
       </div>
     </div>
   </div>
@@ -1403,22 +1462,17 @@
 
     function defaultCategories() {
       return [
-        { id: 'spesa', name: 'Spesa alimentare', icon: '🛒', color: '#10b981', budget: 225, hint: 'PDF: 200€–250€ • Supermercati Portello/centro' },
-        { id: 'mensa', name: 'Mensa e pranzi università', icon: '🍝', color: '#f59e0b', budget: 50, hint: 'PDF: 40€–60€ • Mensa ESU Piovego / San Francesco' },
-        { id: 'spostamenti', name: 'Spostamenti e Manutenzione', icon: '🚲', color: '#3b82f6', budget: 40, hint: 'PDF: 30€–50€ • Manutenzione MTB e treni weekend' },
-        { id: 'tech', name: 'Tech, Software e Studio', icon: '💻', color: '#8b5cf6', budget: 35, hint: 'PDF: 30€–40€ • Cancelleria, cloud, streaming, PS Plus' },
-        { id: 'socialita', name: 'Socialità e Spritz', icon: '🍹', color: '#ec4899', budget: 90, hint: 'PDF: 80€–100€ • Piazza delle Erbe / Signori, weekend' },
-        { id: 'sport', name: 'Sport e Cura Personale', icon: '🏋️', color: '#14b8a6', budget: 30, hint: 'PDF: 20€–40€ • CUS/ESU, farmacia e cura personale' }
+        { id: 'spesa', name: 'Spesa alimentare', icon: '🛒', color: '#10b981', budget: 225, hint: '' },
+        { id: 'mensa', name: 'Mensa e pranzi università', icon: '🍝', color: '#f59e0b', budget: 50, hint: '' },
+        { id: 'spostamenti', name: 'Spostamenti e Manutenzione', icon: '🚲', color: '#3b82f6', budget: 40, hint: '' },
+        { id: 'tech', name: 'Tech, Software e Studio', icon: '💻', color: '#8b5cf6', budget: 35, hint: '' },
+        { id: 'socialita', name: 'Socialità e Spritz', icon: '🍹', color: '#ec4899', budget: 90, hint: '' },
+        { id: 'sport', name: 'Sport e Cura Personale', icon: '🏋️', color: '#14b8a6', budget: 30, hint: '' }
       ];
     }
 
     function defaultGoals() {
-      return [
-        { id: 'g1', name: 'Braccio per monitor VESA', target: 45, purchased: false, note: 'PDF: 40€–50€ • +40% spazio scrivania' },
-        { id: 'g2', name: 'Stand ergonomico portatile', target: 25, purchased: false, note: 'PDF: 20€–30€ • Doppio schermo ad altezza occhi' },
-        { id: 'g3', name: 'Micro-Lab di Elettronica', target: 50, purchased: false, note: 'PDF: 40€–60€ • ESP32 / Raspberry Pi + breadboard' },
-        { id: 'g4', name: 'Hub / Docking Station Type-C', target: 65, purchased: false, note: 'PDF: 50€–80€ • Un solo cavo per tutta la postazione' }
-      ];
+      return [];
     }
 
     function defaultState() {
@@ -1432,7 +1486,8 @@
         categories: defaultCategories(),
         monthOverrides: {},
         expenses: [],
-        goals: defaultGoals()
+        goals: defaultGoals(),
+        migrated_v2: true
       };
     }
 
@@ -1445,7 +1500,22 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return defaultState();
         const parsed = JSON.parse(raw);
-        return { ...defaultState(), ...parsed };
+        const merged = { ...defaultState(), ...parsed };
+        if (!parsed.migrated_v2) {
+          if (Array.isArray(merged.categories)) {
+            merged.categories = merged.categories.map((c) => ({
+              ...c,
+              hint: (c.hint && /^PDF:/i.test(c.hint.trim())) ? '' : (c.hint || '')
+            }));
+          }
+          if (Array.isArray(merged.goals)) {
+            const oldDefaultIds = new Set(['g1', 'g2', 'g3', 'g4']);
+            merged.goals = merged.goals.filter((g) => !(oldDefaultIds.has(g.id) && g.note && /^PDF:/i.test(g.note.trim())));
+          }
+          merged.migrated_v2 = true;
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(merged)); } catch (_) {}
+        }
+        return merged;
       } catch (e) {
         return defaultState();
       }
@@ -1691,7 +1761,7 @@
                 <div class="cat-dot" style="background:${c.color}22;color:${c.color};">${escapeHtml(c.icon || '📦')}</div>
                 <div style="min-width:0;">
                   <div class="cat-name">${escapeHtml(c.name)}</div>
-                  <div class="cat-hint">${escapeHtml(c.hint || `${pct}% del budget mensile`)}</div>
+                  ${c.hint ? `<div class="cat-hint">${escapeHtml(c.hint)}</div>` : ''}
                 </div>
               </div>
               <div class="cat-amount-wrap">
@@ -2338,6 +2408,10 @@
         window.AndroidBridge.saveBackup(filename, json);
         return;
       }
+      if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.iosBackup) {
+        window.webkit.messageHandlers.iosBackup.postMessage({ filename, json });
+        return;
+      }
       const blob = new Blob([json], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
@@ -2370,16 +2444,16 @@
     }
 
     function resetPdfDefaults() {
-      if (!confirm('Vuoi ripristinare il budget (500€) e le 6 categorie originali del PDF? Le spese già registrate resteranno salvate.')) return;
+      if (!confirm('Vuoi ripristinare il budget (500€) e le categorie predefinite? Le spese già registrate resteranno salvate.')) return;
       state.monthlyBudget = 500;
       state.categories = defaultCategories();
       saveState();
       renderAll();
-      showToast('Valori del PDF ripristinati!');
+      showToast('Valori predefiniti ripristinati!');
     }
 
     function resetAllData() {
-      if (!confirm('Attenzione: verranno cancellate tutte le spese e ripristinati i dati iniziali del PDF. Continuare?')) return;
+      if (!confirm('Attenzione: verranno cancellate tutte le spese e ripristinati i dati iniziali. Continuare?')) return;
       state = defaultState();
       saveState();
       applyTheme();
@@ -2420,6 +2494,10 @@
       renderAnnuale();
       renderObiettivi();
     }
+
+    // Prevent iOS Safari pinch-zoom gestures
+    document.addEventListener('gesturestart', (e) => e.preventDefault());
+    document.addEventListener('gesturechange', (e) => e.preventDefault());
 
     // Boot
     applyTheme();
