@@ -346,6 +346,13 @@
       z-index: 1;
     }
 
+    .hero-budget-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
     .budget-input-box {
       display: flex;
       align-items: center;
@@ -356,6 +363,59 @@
       padding: 6px 12px;
       backdrop-filter: blur(6px);
     }
+
+    .extra-budget-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--hero-glass);
+      border: 1px solid var(--hero-glass-border);
+      border-radius: 14px;
+      padding: 6px 8px 6px 12px;
+      backdrop-filter: blur(6px);
+      cursor: pointer;
+      transition: transform 0.12s, background 0.15s;
+    }
+
+    .extra-budget-box:active { transform: scale(0.98); }
+
+    .extra-budget-meta {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+
+    .extra-budget-label {
+      font-size: 11px;
+      font-weight: 600;
+      opacity: 0.9;
+      white-space: nowrap;
+    }
+
+    .extra-budget-val {
+      font-size: 15px;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .extra-plus-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: none;
+      background: rgba(255, 255, 255, 0.95);
+      color: #0f172a;
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.14);
+    }
+
+    .extra-plus-btn:active { transform: scale(0.92); }
 
     .budget-input-box label {
       font-size: 12px;
@@ -1262,10 +1322,20 @@
         gap: 10px;
         margin-bottom: 14px;
       }
+      .hero-budget-controls {
+        width: 100%;
+        flex-direction: column;
+        align-items: stretch;
+      }
       .budget-input-box {
         width: 100%;
         justify-content: space-between;
         padding: 8px 12px;
+      }
+      .extra-budget-box {
+        width: 100%;
+        justify-content: space-between;
+        padding: 8px 10px 8px 12px;
       }
       .budget-input-box input {
         width: 110px;
@@ -1391,9 +1461,18 @@
                 <div style="font-size:13px;font-weight:700;opacity:0.9;">IL TUO BUDGET MENSILE</div>
                 <div style="font-size:12px;opacity:0.84;margin-top:2px;">Imposta quanto hai a disposizione ogni mese</div>
               </div>
-              <div class="budget-input-box">
-                <label for="monthlyBudgetInput">Budget (€)</label>
-                <input id="monthlyBudgetInput" type="number" min="0" step="10" class="num" />
+              <div class="hero-budget-controls">
+                <div class="budget-input-box">
+                  <label for="monthlyBudgetInput">Budget (€)</label>
+                  <input id="monthlyBudgetInput" type="number" min="0" step="10" class="num" />
+                </div>
+                <div class="extra-budget-box" onclick="openExtraModal(getCurrentMonthKey())" role="button" tabindex="0" title="Aggiungi soldi extra per questo mese">
+                  <div class="extra-budget-meta">
+                    <span class="extra-budget-label" id="heroExtraLabel">Budget extra questo mese</span>
+                    <span class="extra-budget-val num" id="heroExtraTotal">+0 €</span>
+                  </div>
+                  <button type="button" class="extra-plus-btn" aria-label="Aggiungi budget extra" onclick="event.stopPropagation(); openExtraModal(getCurrentMonthKey())">+</button>
+                </div>
               </div>
             </div>
 
@@ -1455,6 +1534,7 @@
                 <button class="icon-btn" onclick="shiftMonth(1)" title="Mese successivo">▶</button>
               </div>
               <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <button class="btn btn-primary btn-sm" onclick="openExtraModal(state.selectedMonth)">+ Budget extra</button>
                 <button class="btn btn-ghost btn-sm" onclick="openMonthOverrideModal()">⚙️ Budget di questo mese</button>
               </div>
             </div>
@@ -1815,9 +1895,44 @@
         </div>
         <button class="btn btn-danger-ghost" style="width:100%;" onclick="resetAllData()">🗑️ Azzera tutti i dati</button>
         <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--text-muted);padding-top:4px;">
-          <span>Versione <strong id="appVersionLabel">1.6</strong></span>
+          <span>Versione <strong id="appVersionLabel">1.7</strong></span>
           <button type="button" class="btn btn-ghost btn-sm" onclick="checkForAppUpdate(true)">🔍 Controlla aggiornamenti</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Extra Budget for Month -->
+  <div class="modal-backdrop" id="extraModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 class="modal-title" id="extraModalTitle">💰 Budget Extra</h3>
+        <button class="icon-btn" onclick="closeModal('extraModal')">✕</button>
+      </div>
+      <div class="stack">
+        <p style="font-size:13px;color:var(--text-muted);margin:0;">
+          Aggiungi soldi extra ricevuti questo mese (es. mancia dai parenti, regali, lavoretti). Verranno sommati subito al tuo budget e ai risparmi di questo mese!
+        </p>
+        <form onsubmit="addExtraBudget(event)" class="stack">
+          <div class="chip-row" style="margin-top:0;">
+            <button type="button" class="chip" onclick="quickFillExtra(20, 'Mancia')">+20 €</button>
+            <button type="button" class="chip" onclick="quickFillExtra(50, 'Mancia parenti')">+50 €</button>
+            <button type="button" class="chip" onclick="quickFillExtra(100, 'Regalo / Mancia')">+100 €</button>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="extraAmountInput">Importo extra (€)</label>
+              <input id="extraAmountInput" type="number" min="1" step="0.01" placeholder="es. 50" required />
+            </div>
+            <div class="field">
+              <label for="extraNoteInput">Nota (opzionale)</label>
+              <input id="extraNoteInput" type="text" placeholder="es. Mancia nonni, regalo..." />
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">+ Aggiungi al budget del mese</button>
+        </form>
+        <div class="privacy-box" id="extraSummaryBox"></div>
+        <div id="extraEntriesList"></div>
       </div>
     </div>
   </div>
@@ -1880,13 +1995,13 @@
   <script>
     const STORAGE_KEY = 'budget_studente_padova_v1';
     const LAST_SEEN_VERSION_KEY = 'budget_last_seen_version';
-    const APP_VERSION = '1.6';
-    const APP_VERSION_CODE = 7;
+    const APP_VERSION = '1.7';
+    const APP_VERSION_CODE = 8;
     const VERSION_JSON_URL = 'https://gabrielabramorancan-creator.github.io/budget-studente/version.json';
     const DEFAULT_APK_URL = 'https://github.com/gabrielabramorancan-creator/budget-studente/releases/download/latest/BudgetStudente.apk';
     const WHATS_NEW_NOTES = [
-      '🛠️ Risolto il blocco dello scorrimento su Android: ora le pagine scorrono normalmente e lo swipe con il simbolo € si attiva solo in cima alla pagina.',
-      '🎨 Nuove impostazioni colori (icona 🎨): scegli tra i colori dell\'arcobaleno il colore delle scritte, il colore principale e quello secondario dell\'app.'
+      '💰 Nuovo "Budget extra questo mese" con tasto + nel Piano Mensile: aggiungi mance, regali o entrate extra in un attimo e vedi aumentare subito budget disponibile e risparmi.',
+      '📊 Gli importi extra si riflettono automaticamente anche in Spese del Mese e nella Proiezione 12 Mesi.'
     ];
     const MONTHS_IT = [
       'Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno',
@@ -1929,6 +2044,7 @@
         calcMode: 'smart', // 'smart' | 'actual'
         categories: defaultCategories(),
         monthOverrides: {},
+        monthExtras: {},
         expenses: [],
         goals: defaultGoals(),
         colors: { text: '', primary: 'verde', secondary: 'blu' },
@@ -2246,7 +2362,17 @@
       return state.categories.reduce((acc, c) => acc + (Number(c.budget) || 0), 0);
     }
 
-    function getMonthBudget(ym) {
+    function getMonthExtraList(ym) {
+      if (!state.monthExtras || typeof state.monthExtras !== 'object') return [];
+      const arr = state.monthExtras[ym];
+      return Array.isArray(arr) ? arr : [];
+    }
+
+    function getMonthExtraTotal(ym) {
+      return getMonthExtraList(ym).reduce((s, item) => s + (Number(item.amount) || 0), 0);
+    }
+
+    function getBaseMonthBudget(ym) {
       const ov = state.monthOverrides[ym];
       if (ov && ov.budget !== null && ov.budget !== undefined && ov.budget !== '') {
         return Number(ov.budget);
@@ -2254,12 +2380,31 @@
       return Number(state.monthlyBudget) || 0;
     }
 
+    function getMonthBudget(ym) {
+      return getBaseMonthBudget(ym) + getMonthExtraTotal(ym);
+    }
+
+    function getRolling12ExtrasTotal() {
+      const now = new Date();
+      let y = now.getFullYear();
+      let m = now.getMonth() + 1;
+      let sum = 0;
+      for (let i = 0; i < 12; i++) {
+        sum += getMonthExtraTotal(`${y}-${String(m).padStart(2, '0')}`);
+        m++;
+        if (m > 12) { m = 1; y++; }
+      }
+      return sum;
+    }
+
     function getMonthExpenses(ym) {
       return state.expenses.filter((e) => e.month === ym);
     }
 
     function getMonthSummary(ym, mode = state.calcMode) {
-      const budget = getMonthBudget(ym);
+      const baseBudget = getBaseMonthBudget(ym);
+      const extra = getMonthExtraTotal(ym);
+      const budget = baseBudget + extra;
       const planned = getPlannedTotal();
       const exps = getMonthExpenses(ym);
       const actualSpent = exps.reduce((s, e) => s + (Number(e.amount) || 0), 0);
@@ -2305,6 +2450,8 @@
 
       return {
         ym,
+        baseBudget,
+        extra,
         budget,
         planned,
         actualSpent,
@@ -2340,24 +2487,38 @@
 
     /* ==================== RENDER: TAB 1 (PIANO) ==================== */
     function renderPiano() {
-      const budget = Number(state.monthlyBudget) || 0;
+      const curYm = getCurrentMonthKey();
+      const baseBudget = Number(state.monthlyBudget) || 0;
+      const extraNow = getMonthExtraTotal(curYm);
+      const budget = baseBudget + extraNow;
       const planned = getPlannedTotal();
+      const baseMonthlySave = baseBudget - planned;
       const monthlySave = budget - planned;
-      const yearlySave = monthlySave * 12;
+      const yearlySave = baseMonthlySave * 12 + getRolling12ExtrasTotal();
       const pctUsed = budget > 0 ? Math.round((planned / budget) * 100) : 0;
 
       const budgetInput = document.getElementById('monthlyBudgetInput');
       if (document.activeElement !== budgetInput) {
-        budgetInput.value = budget;
+        budgetInput.value = baseBudget;
       }
+
+      const [cy, cm] = curYm.split('-').map(Number);
+      document.getElementById('heroExtraLabel').textContent = `Extra ${MONTHS_SHORT[cm - 1]}`;
+      document.getElementById('heroExtraTotal').textContent = `+${fmtEur(extraNow)}`;
 
       const heroCard = document.getElementById('heroCard');
       heroCard.classList.toggle('over-budget', monthlySave < 0);
 
       document.getElementById('heroPlannedTotal').textContent = fmtEur(planned);
-      document.getElementById('heroPctUsed').textContent = `${pctUsed}% del budget`;
-      document.getElementById('heroSaveLabel').textContent = monthlySave >= 0 ? 'Risparmio / Mese' : 'Sforamento / Mese';
-      document.getElementById('heroSaveSub').textContent = monthlySave >= 0 ? 'se non sfori i budget' : 'riduci le voci o alza budget';
+      document.getElementById('heroPctUsed').textContent = extraNow > 0
+        ? `${pctUsed}% di ${fmtEur(budget)} (incl. extra)`
+        : `${pctUsed}% del budget`;
+      document.getElementById('heroSaveLabel').textContent = monthlySave >= 0
+        ? (extraNow > 0 ? `Risparmio ${MONTHS_SHORT[cm - 1]}` : 'Risparmio / Mese')
+        : 'Sforamento / Mese';
+      document.getElementById('heroSaveSub').textContent = monthlySave >= 0
+        ? (extraNow > 0 ? `base ${(baseMonthlySave >= 0 ? '+' : '') + fmtEur(baseMonthlySave)} + ${fmtEur(extraNow)} extra` : 'se non sfori i budget')
+        : 'riduci le voci o alza budget';
       document.getElementById('heroMonthlySave').textContent = (monthlySave > 0 ? '+' : '') + fmtEur(monthlySave);
       document.getElementById('heroYearlySave').textContent = (yearlySave > 0 ? '+' : '') + fmtEur(yearlySave);
 
@@ -2366,7 +2527,9 @@
 
       document.getElementById('heroStatusMsg').textContent =
         monthlySave > 0
-          ? `✅ Ottimo! Metti da parte il ${budget > 0 ? Math.round((monthlySave / budget) * 100) : 0}% ogni mese.`
+          ? (extraNow > 0
+              ? `✅ Ottimo! Con +${fmtEur(extraNow)} extra questo mese risparmi ${fmtEur(monthlySave)}.`
+              : `✅ Ottimo! Metti da parte il ${budget > 0 ? Math.round((monthlySave / budget) * 100) : 0}% ogni mese.`)
           : monthlySave === 0
             ? '⚖️ Sei esattamente in pareggio: nessuna quota di risparmio prevista.'
             : `⚠️ Stai sforando il budget mensile di ${fmtEur(Math.abs(monthlySave))}!`;
@@ -2458,23 +2621,33 @@
     }
 
     function renderHeroOnly() {
-      const budget = Number(state.monthlyBudget) || 0;
+      const curYm = getCurrentMonthKey();
+      const baseBudget = Number(state.monthlyBudget) || 0;
+      const extraNow = getMonthExtraTotal(curYm);
+      const budget = baseBudget + extraNow;
       const planned = getPlannedTotal();
+      const baseMonthlySave = baseBudget - planned;
       const monthlySave = budget - planned;
-      const yearlySave = monthlySave * 12;
+      const yearlySave = baseMonthlySave * 12 + getRolling12ExtrasTotal();
       const pctUsed = budget > 0 ? Math.round((planned / budget) * 100) : 0;
 
       document.getElementById('heroCard').classList.toggle('over-budget', monthlySave < 0);
       document.getElementById('heroPlannedTotal').textContent = fmtEur(planned);
-      document.getElementById('heroPctUsed').textContent = `${pctUsed}% del budget`;
-      document.getElementById('heroSaveLabel').textContent = monthlySave >= 0 ? 'Risparmio / Mese' : 'Sforamento / Mese';
+      document.getElementById('heroPctUsed').textContent = extraNow > 0
+        ? `${pctUsed}% di ${fmtEur(budget)} (incl. extra)`
+        : `${pctUsed}% del budget`;
+      document.getElementById('heroSaveLabel').textContent = monthlySave >= 0
+        ? (extraNow > 0 ? `Risparmio ${MONTHS_SHORT[Number(curYm.split('-')[1]) - 1]}` : 'Risparmio / Mese')
+        : 'Sforamento / Mese';
       document.getElementById('heroMonthlySave').textContent = (monthlySave > 0 ? '+' : '') + fmtEur(monthlySave);
       document.getElementById('heroYearlySave').textContent = (yearlySave > 0 ? '+' : '') + fmtEur(yearlySave);
 
       renderAllocBarAndLegend(budget, planned, monthlySave);
       document.getElementById('heroStatusMsg').textContent =
         monthlySave > 0
-          ? `✅ Ottimo! Metti da parte il ${budget > 0 ? Math.round((monthlySave / budget) * 100) : 0}% ogni mese.`
+          ? (extraNow > 0
+              ? `✅ Ottimo! Con +${fmtEur(extraNow)} extra questo mese risparmi ${fmtEur(monthlySave)}.`
+              : `✅ Ottimo! Metti da parte il ${budget > 0 ? Math.round((monthlySave / budget) * 100) : 0}% ogni mese.`)
           : monthlySave === 0
             ? '⚖️ Sei esattamente in pareggio.'
             : `⚠️ Stai sforando il budget mensile di ${fmtEur(Math.abs(monthlySave))}!`;
@@ -2501,9 +2674,9 @@
       // KPIs
       const kpisHtml = `
         <div class="kpi-box">
-          <div class="kpi-label">Budget del Mese ${summary.hasOverride ? '★' : ''}</div>
+          <div class="kpi-label">Budget del Mese ${(summary.hasOverride || summary.extra > 0) ? '★' : ''}</div>
           <div class="kpi-value num">${fmtEur(summary.budget)}</div>
-          <div class="kpi-foot">${ov && ov.note ? escapeHtml(ov.note) : (summary.hasOverride ? 'Budget personalizzato' : 'Budget standard')}</div>
+          <div class="kpi-foot">${summary.extra > 0 ? `${fmtEur(summary.baseBudget)} + ${fmtEur(summary.extra)} extra` : (ov && ov.note ? escapeHtml(ov.note) : (summary.hasOverride ? 'Budget personalizzato' : 'Budget standard'))}</div>
         </div>
         <div class="kpi-box">
           <div class="kpi-label">Speso Finora</div>
@@ -2735,6 +2908,7 @@
             <td>
               <strong>${fmtMonthLong(r.ym)}</strong>
               ${r.hasOverride ? '<span title="Budget personalizzato" style="color:var(--warn);">★</span>' : ''}
+              ${r.extra > 0 ? `<span class="badge badge-ok" style="margin-left:4px;">+${fmtEur(r.extra)}</span>` : ''}
             </td>
             <td class="text-right num">${fmtEur(r.budget)}</td>
             <td class="text-right num">${fmtEur(r.effectiveSpend)}</td>
@@ -2982,6 +3156,82 @@
       closeModal('categoryModal');
       showToast('Categoria rimossa');
       renderAll();
+    }
+
+    let activeExtraMonth = getCurrentMonthKey();
+
+    function openExtraModal(ym) {
+      activeExtraMonth = ym || getCurrentMonthKey();
+      document.getElementById('extraAmountInput').value = '';
+      document.getElementById('extraNoteInput').value = '';
+      renderExtraModal();
+      openModal('extraModal');
+    }
+
+    function quickFillExtra(amount, note) {
+      document.getElementById('extraAmountInput').value = amount;
+      document.getElementById('extraNoteInput').value = note;
+      document.getElementById('extraAmountInput').focus();
+    }
+
+    function renderExtraModal() {
+      const ym = activeExtraMonth;
+      document.getElementById('extraModalTitle').textContent = `💰 Budget Extra — ${fmtMonthLong(ym)}`;
+      const base = getBaseMonthBudget(ym);
+      const list = getMonthExtraList(ym);
+      const totalExtra = getMonthExtraTotal(ym);
+      document.getElementById('extraSummaryBox').innerHTML =
+        `<strong>Totale ${fmtMonthLong(ym)}:</strong> ${fmtEur(base)} base + <strong>${fmtEur(totalExtra)} extra</strong> = <strong>${fmtEur(base + totalExtra)}</strong>`;
+
+      const listEl = document.getElementById('extraEntriesList');
+      if (list.length === 0) {
+        listEl.innerHTML = `<div class="empty-state" style="padding:14px 8px;">Nessun budget extra aggiunto per ${fmtMonthLong(ym)}.</div>`;
+      } else {
+        listEl.innerHTML = list.map((item) => `
+          <div class="expense-item">
+            <div style="min-width:0;">
+              <div class="cat-name" style="font-size:14px;">${escapeHtml(item.note || 'Entrata extra')}</div>
+              <div class="cat-hint">${item.date || ym}</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;flex-shrink:0;">
+              <strong class="num text-green">+${fmtEur(item.amount)}</strong>
+              <button type="button" class="icon-btn" style="width:30px;height:30px;font-size:12px;" title="Rimuovi" onclick="deleteExtraEntry('${ym}', '${item.id}')">🗑️</button>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function addExtraBudget(ev) {
+      ev.preventDefault();
+      const amount = Number(document.getElementById('extraAmountInput').value);
+      const note = document.getElementById('extraNoteInput').value.trim();
+      if (!amount || amount <= 0) return;
+
+      if (!state.monthExtras || typeof state.monthExtras !== 'object') state.monthExtras = {};
+      if (!Array.isArray(state.monthExtras[activeExtraMonth])) state.monthExtras[activeExtraMonth] = [];
+      state.monthExtras[activeExtraMonth].push({
+        id: 'ext_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        amount,
+        note: note || 'Budget extra',
+        date: getTodayISO()
+      });
+      saveState();
+      document.getElementById('extraAmountInput').value = '';
+      document.getElementById('extraNoteInput').value = '';
+      renderExtraModal();
+      renderAll();
+      showToast(`+${fmtEur(amount)} aggiunti a ${fmtMonthLong(activeExtraMonth)}!`);
+    }
+
+    function deleteExtraEntry(ym, id) {
+      if (!state.monthExtras || !Array.isArray(state.monthExtras[ym])) return;
+      state.monthExtras[ym] = state.monthExtras[ym].filter((x) => x.id !== id);
+      if (state.monthExtras[ym].length === 0) delete state.monthExtras[ym];
+      saveState();
+      renderExtraModal();
+      renderAll();
+      showToast('Entrata extra rimossa');
     }
 
     function openMonthOverrideModal() {

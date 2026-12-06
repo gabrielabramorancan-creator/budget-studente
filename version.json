@@ -1,9 +1,9 @@
 {
-  "version": "1.6",
-  "versionCode": 7,
+  "version": "1.7",
+  "versionCode": 8,
   "apkUrl": "https://github.com/gabrielabramorancan-creator/budget-studente/releases/download/latest/BudgetStudente.apk",
   "notes": [
-    "🛠️ Risolto il blocco dello scorrimento su Android: ora le pagine scorrono normalmente e lo swipe con il simbolo € si attiva solo in cima alla pagina.",
-    "🎨 Nuove impostazioni colori (icona 🎨): scegli tra i colori dell'arcobaleno il colore delle scritte, il colore principale e quello secondario dell'app."
+    "💰 Nuovo \"Budget extra questo mese\" con tasto + nel Piano Mensile: aggiungi mance, regali o soldi in più in un attimo per aumentare subito budget disponibile e risparmi.",
+    "📊 I soldi extra aggiunti si riflettono automaticamente anche in Spese del Mese e nella Proiezione 12 Mesi."
   ]
 }
