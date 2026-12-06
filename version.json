@@ -1,10 +1,9 @@
 {
-  "version": "1.4",
-  "versionCode": 5,
+  "version": "1.5",
+  "versionCode": 6,
   "apkUrl": "https://github.com/gabrielabramorancan-creator/budget-studente/releases/download/latest/BudgetStudente.apk",
   "notes": [
-    "⬇️ Trascina verso il basso in cima alla pagina per sincronizzare subito i dati (come nelle app di Google).",
-    "☁️ Sincronizzazione in tempo reale migliorata tra telefono, tablet e PC con account Google o Email.",
-    "🔒 Aggiornamenti più fluidi senza perdere i tuoi dati salvati."
+    "💶 Nuova animazione allo swipe verso il basso: il simbolo € (compatto come il cerchietto di Chrome) si riempie gradualmente fino a completarsi e sincronizza subito i dati.",
+    "☁️ Sincronizzazione in tempo reale sempre più fluida tra telefono, tablet e PC."
   ]
 }
