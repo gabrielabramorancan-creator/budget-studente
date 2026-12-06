@@ -82,8 +82,8 @@ jobs:
                   applicationId "it.padova.budgetstudente"
                   minSdk 24
                   targetSdk 34
-                  versionCode 7
-                  versionName "1.6"
+                  versionCode 8
+                  versionName "1.7"
               }
               signingConfigs {
                   release {
@@ -180,6 +180,6 @@ jobs:
           name: Budget Studente (Android APK & Web/iPhone)
           body: |
             - **PC Chrome / Tablet / iPhone / Android (con Accedi con Google e Sync in tempo reale):** https://gabrielabramorancan-creator.github.io/budget-studente/
-            - **Android APK (v1.6 — firmato per aggiornamenti senza perdita dati):** scarica **BudgetStudente.apk** qui sotto direttamente sul telefono.
+            - **Android APK (v1.7 — firmato per aggiornamenti senza perdita dati):** scarica **BudgetStudente.apk** qui sotto direttamente sul telefono.
           files: BudgetStudente.apk
           make_latest: true
