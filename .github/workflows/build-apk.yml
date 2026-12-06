@@ -1,4 +1,4 @@
-name: Build Android APK & iOS IPA
+name: Build Android APK
 
 on:
   push:
@@ -69,8 +69,8 @@ jobs:
                   applicationId "it.padova.budgetstudente"
                   minSdk 24
                   targetSdk 34
-                  versionCode 2
-                  versionName "1.1"
+                  versionCode 3
+                  versionName "1.2"
               }
               buildTypes {
                   release {
@@ -89,6 +89,8 @@ jobs:
           cat << 'EOF' > android-build/app/src/main/AndroidManifest.xml
           <?xml version="1.0" encoding="utf-8"?>
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <uses-permission android:name="android.permission.INTERNET" />
+              <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
               <application
                   android:allowBackup="true"
                   android:icon="@mipmap/ic_launcher"
@@ -156,140 +158,9 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
-          name: Budget Studente (Android APK & iOS IPA)
+          name: Budget Studente (Android APK & Web/iPhone)
           body: |
-            - **Android:** scarica **BudgetStudente.apk** qui sotto direttamente sul telefono.
-            - **iPhone (consigliato senza PC):** apri https://gabrielabramorancan-creator.github.io/budget-studente/ in Safari → **Condividi** → **Aggiungi alla schermata Home**.
-            - **iPhone (con AltStore / Sideloadly):** scarica **BudgetStudente-iOS.ipa** qui sotto.
+            - **PC Chrome / Tablet / iPhone / Android (con Accedi con Google e Sync in tempo reale):** https://gabrielabramorancan-creator.github.io/budget-studente/
+            - **Android APK:** scarica **BudgetStudente.apk** qui sotto direttamente sul telefono.
           files: BudgetStudente.apk
-          make_latest: true
-
-  build-ios:
-    runs-on: macos-14
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Install XcodeGen
-        run: brew install xcodegen
-
-      - name: Assemble iOS Xcode project
-        run: |
-          mkdir -p ios-build/Sources
-          mkdir -p ios-build/www
-          mkdir -p ios-build/Assets.xcassets/AppIcon.appiconset
-
-          cp iOSApp.swift ios-build/Sources/iOSApp.swift
-          cp index.html ios-build/www/index.html
-          sips -z 1024 1024 icon-512.png --out ios-build/Assets.xcassets/AppIcon.appiconset/icon-1024.png
-
-          cat << 'EOF' > ios-build/Assets.xcassets/Contents.json
-          {
-            "info": { "version": 1, "author": "xcode" }
-          }
-          EOF
-
-          cat << 'EOF' > ios-build/Assets.xcassets/AppIcon.appiconset/Contents.json
-          {
-            "images": [
-              {
-                "filename": "icon-1024.png",
-                "idiom": "universal",
-                "platform": "ios",
-                "size": "1024x1024"
-              }
-            ],
-            "info": { "version": 1, "author": "xcode" }
-          }
-          EOF
-
-          cat << 'EOF' > ios-build/Info.plist
-          <?xml version="1.0" encoding="UTF-8"?>
-          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-          <plist version="1.0">
-          <dict>
-            <key>CFBundleDevelopmentRegion</key>
-            <string>it</string>
-            <key>CFBundleDisplayName</key>
-            <string>Budget Studente</string>
-            <key>CFBundleExecutable</key>
-            <string>$(EXECUTABLE_NAME)</string>
-            <key>CFBundleIdentifier</key>
-            <string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
-            <key>CFBundleInfoDictionaryVersion</key>
-            <string>6.0</string>
-            <key>CFBundleName</key>
-            <string>$(PRODUCT_NAME)</string>
-            <key>CFBundlePackageType</key>
-            <string>APPL</string>
-            <key>CFBundleShortVersionString</key>
-            <string>1.1</string>
-            <key>CFBundleVersion</key>
-            <string>2</string>
-            <key>LSRequiresIPhoneOS</key>
-            <true/>
-            <key>UILaunchScreen</key>
-            <dict/>
-            <key>UIRequiredDeviceCapabilities</key>
-            <array>
-              <string>arm64</string>
-            </array>
-            <key>UISupportedInterfaceOrientations</key>
-            <array>
-              <string>UIInterfaceOrientationPortrait</string>
-            </array>
-          </dict>
-          </plist>
-          EOF
-
-          cat << 'EOF' > ios-build/project.yml
-          name: BudgetStudente
-          options:
-            bundleIdPrefix: it.padova
-            deploymentTarget:
-              iOS: "15.0"
-          targets:
-            BudgetStudente:
-              type: application
-              platform: iOS
-              sources:
-                - path: Sources
-                - path: www
-                  type: folder
-                  buildPhase: resources
-                - path: Assets.xcassets
-              settings:
-                base:
-                  PRODUCT_BUNDLE_IDENTIFIER: it.padova.budgetstudente
-                  MARKETING_VERSION: "1.1"
-                  CURRENT_PROJECT_VERSION: "2"
-                  INFOPLIST_FILE: Info.plist
-                  ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-                  CODE_SIGNING_ALLOWED: "NO"
-                  CODE_SIGNING_REQUIRED: "NO"
-                  CODE_SIGN_IDENTITY: ""
-          EOF
-
-      - name: Generate Xcode Project and Build unsigned IPA
-        working-directory: ios-build
-        run: |
-          xcodegen generate
-          xcodebuild -project BudgetStudente.xcodeproj -scheme BudgetStudente -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" CONFIGURATION_BUILD_DIR="$PWD/build"
-          mkdir -p Payload
-          cp -R build/BudgetStudente.app Payload/
-          zip -r ../BudgetStudente-iOS.ipa Payload
-
-      - name: Upload iOS IPA Artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: BudgetStudente-iOS-IPA
-          path: BudgetStudente-iOS.ipa
-
-      - name: Attach iOS IPA to Release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: latest
-          name: Budget Studente (Android APK & iOS IPA)
-          files: BudgetStudente-iOS.ipa
           make_latest: true
