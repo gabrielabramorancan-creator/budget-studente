@@ -1001,6 +1001,20 @@
       background: var(--border);
     }
 
+    .update-notes-list {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    .update-notes-list li {
+      line-height: 1.45;
+    }
+
     .modal-head {
       display: flex;
       align-items: center;
@@ -1611,6 +1625,28 @@
           </label>
         </div>
         <button class="btn btn-danger-ghost" style="width:100%;" onclick="resetAllData()">🗑️ Azzera tutti i dati</button>
+        <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--text-muted);padding-top:4px;">
+          <span>Versione <strong id="appVersionLabel">1.3</strong></span>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="checkForAppUpdate(true)">🔍 Controlla aggiornamenti</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Update Available / What's New -->
+  <div class="modal-backdrop" id="updateModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 class="modal-title" id="updateModalTitle">🚀 Aggiornamento disponibile</h3>
+        <button class="icon-btn" onclick="dismissUpdateModal()">✕</button>
+      </div>
+      <div class="stack">
+        <p style="font-size:13px;color:var(--text-muted);margin:0;" id="updateModalIntro"></p>
+        <ul class="update-notes-list" id="updateNotesList"></ul>
+        <div class="privacy-box" id="updateSafeNote">
+          <strong>🔒 I tuoi dati sono al sicuro:</strong> l'aggiornamento non cancella né i tuoi budget né le spese già salvate.
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;" id="updateModalActions"></div>
       </div>
     </div>
   </div>
@@ -1619,6 +1655,17 @@
 
   <script>
     const STORAGE_KEY = 'budget_studente_padova_v1';
+    const LAST_SEEN_VERSION_KEY = 'budget_last_seen_version';
+    const APP_VERSION = '1.3';
+    const APP_VERSION_CODE = 4;
+    const VERSION_JSON_URL = 'https://gabrielabramorancan-creator.github.io/budget-studente/version.json';
+    const DEFAULT_APK_URL = 'https://github.com/gabrielabramorancan-creator/budget-studente/releases/download/latest/BudgetStudente.apk';
+    const WHATS_NEW_NOTES = [
+      '☁️ Sincronizzazione automatica (tipo Google Keep): collega Google o Email per avere budget e spese sempre allineati tra telefono, tablet e PC.',
+      '🎨 Legenda dei colori nel Piano Mensile per capire subito a cosa corrisponde ogni voce.',
+      '📱 Interfaccia ottimizzata per telefono senza zoom accidentali, senza vecchi testi del PDF e con Obiettivi puliti.',
+      '🔔 Notifica automatica quando esce un nuovo aggiornamento, senza perdere i tuoi dati salvati.'
+    ];
     const MONTHS_IT = [
       'Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno',
       'Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre'
@@ -2936,14 +2983,130 @@
       showToast('Disconnesso dal cloud (i dati restano salvati sul dispositivo)');
     }
 
+    /* ==================== AUTO UPDATE & WHAT'S NEW POPUP ==================== */
+    let pendingUpdateInfo = null;
+    let updateModalMode = 'whatsnew'; // 'update' | 'whatsnew'
+
+    function showUpdatePopup(mode, info) {
+      updateModalMode = mode;
+      pendingUpdateInfo = info || null;
+      const titleEl = document.getElementById('updateModalTitle');
+      const introEl = document.getElementById('updateModalIntro');
+      const listEl = document.getElementById('updateNotesList');
+      const safeEl = document.getElementById('updateSafeNote');
+      const actionsEl = document.getElementById('updateModalActions');
+
+      const notes = (info && Array.isArray(info.notes) && info.notes.length) ? info.notes : WHATS_NEW_NOTES;
+      listEl.innerHTML = notes.map((n) => `<li>${escapeHtml(n)}</li>`).join('');
+
+      if (mode === 'update') {
+        const ver = (info && info.version) ? info.version : 'nuova';
+        titleEl.textContent = `🚀 Aggiornamento disponibile (v${ver})`;
+        introEl.textContent = 'È disponibile una nuova versione dell\'app! Ecco in breve le novità:';
+        safeEl.style.display = 'block';
+        const isApk = Boolean(window.AndroidBridge);
+        actionsEl.innerHTML = `
+          <button type="button" class="btn btn-primary" style="flex:1;" onclick="applyAppUpdate()">
+            ${isApk ? '⬇️ Scarica aggiornamento' : '🔄 Aggiorna ora'}
+          </button>
+          <button type="button" class="btn btn-ghost" onclick="dismissUpdateModal()">Più tardi</button>
+        `;
+      } else {
+        titleEl.textContent = `🎉 App aggiornata alla v${APP_VERSION}!`;
+        introEl.textContent = 'Ecco in breve cosa porta questo nuovo aggiornamento (tutti i tuoi dati salvati sono rimasti intatti):';
+        safeEl.style.display = 'none';
+        actionsEl.innerHTML = `
+          <button type="button" class="btn btn-primary" style="width:100%;" onclick="dismissUpdateModal()">Fantastico, ho capito!</button>
+        `;
+      }
+      openModal('updateModal');
+    }
+
+    function dismissUpdateModal() {
+      if (updateModalMode === 'whatsnew') {
+        try { localStorage.setItem(LAST_SEEN_VERSION_KEY, APP_VERSION); } catch (_) {}
+      }
+      closeModal('updateModal');
+    }
+
+    async function applyAppUpdate() {
+      const apkUrl = (pendingUpdateInfo && pendingUpdateInfo.apkUrl) || DEFAULT_APK_URL;
+      if (window.AndroidBridge && typeof window.AndroidBridge.openExternalUrl === 'function') {
+        window.AndroidBridge.openExternalUrl(apkUrl);
+        closeModal('updateModal');
+        showToast('Download aggiornamento avviato nel browser!');
+        return;
+      }
+      try {
+        if ('caches' in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map((k) => caches.delete(k)));
+        }
+        if ('serviceWorker' in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map((r) => r.update()));
+        }
+      } catch (_) {}
+      location.reload();
+    }
+
+    async function checkForAppUpdate(manual = false) {
+      if (!navigator.onLine) {
+        if (manual) showToast('Sei offline: impossibile controllare aggiornamenti');
+        return;
+      }
+      try {
+        const res = await fetch(`${VERSION_JSON_URL}?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const remote = await res.json();
+        const remoteCode = Number(remote.versionCode) || 0;
+        if (remoteCode > APP_VERSION_CODE) {
+          closeModal('backupModal');
+          showUpdatePopup('update', remote);
+        } else if (manual) {
+          showToast(`Hai già l'ultima versione (v${APP_VERSION}) ✅`);
+        }
+      } catch (_) {
+        if (manual) showToast('Controllo aggiornamenti non riuscito ora');
+      }
+    }
+
+    function checkWhatsNewOnStart() {
+      try {
+        const hasExistingData = Boolean(localStorage.getItem(STORAGE_KEY));
+        const lastSeen = localStorage.getItem(LAST_SEEN_VERSION_KEY);
+        if (!hasExistingData) {
+          // Brand new user: just record current version silently
+          localStorage.setItem(LAST_SEEN_VERSION_KEY, APP_VERSION);
+        } else if (lastSeen !== APP_VERSION) {
+          // Existing user returning after an update: show friendly What's New popup!
+          showUpdatePopup('whatsnew', { version: APP_VERSION, notes: WHATS_NEW_NOTES });
+        }
+      } catch (_) {}
+    }
+
     /* ==================== PWA INSTALL & SW ==================== */
     if ('serviceWorker' in navigator && (location.protocol === 'http:' || location.protocol === 'https:')) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
+        navigator.serviceWorker.register('./sw.js').then((reg) => {
+          reg.addEventListener('updatefound', () => {
+            const nw = reg.installing;
+            if (!nw) return;
+            nw.addEventListener('statechange', () => {
+              if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+                checkForAppUpdate(false);
+              }
+            });
+          });
+        }).catch(() => {});
       });
     }
 
-    window.addEventListener('load', initCloudSync);
+    window.addEventListener('load', () => {
+      initCloudSync();
+      checkWhatsNewOnStart();
+      setTimeout(() => checkForAppUpdate(false), 1800);
+    });
 
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();

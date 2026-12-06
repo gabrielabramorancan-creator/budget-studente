@@ -1,4 +1,4 @@
-const CACHE_NAME = 'budget-studente-v2';
+const CACHE_NAME = 'budget-studente-v3';
 const ASSETS = [
   './',
   './index.html',
@@ -24,8 +24,8 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const reqUrl = new URL(event.request.url);
-  // Never intercept Firebase/Google cross-origin requests (real-time Firestore & Auth)
-  if (reqUrl.origin !== self.location.origin) return;
+  // Never intercept cross-origin requests (Firebase/Google) or version.json checks
+  if (reqUrl.origin !== self.location.origin || reqUrl.pathname.endsWith('/version.json')) return;
 
   event.respondWith(
     fetch(event.request)
