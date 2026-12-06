@@ -1,11 +1,10 @@
 {
-  "version": "1.3",
-  "versionCode": 4,
+  "version": "1.4",
+  "versionCode": 5,
   "apkUrl": "https://github.com/gabrielabramorancan-creator/budget-studente/releases/download/latest/BudgetStudente.apk",
   "notes": [
-    "☁️ Sincronizzazione automatica (tipo Google Keep): collega Google o Email per avere budget e spese sempre allineati tra telefono, tablet e PC.",
-    "🎨 Legenda dei colori nel Piano Mensile per capire al volo a cosa corrisponde ogni voce.",
-    "📱 Interfaccia ottimizzata per telefono senza zoom accidentali, senza vecchi testi del PDF e con Obiettivi puliti.",
-    "🔔 Notifica automatica per i futuri aggiornamenti e salvataggio sicuro dei dati durante l'aggiornamento."
+    "⬇️ Trascina verso il basso in cima alla pagina per sincronizzare subito i dati (come nelle app di Google).",
+    "☁️ Sincronizzazione in tempo reale migliorata tra telefono, tablet e PC con account Google o Email.",
+    "🔒 Aggiornamenti più fluidi senza perdere i tuoi dati salvati."
   ]
 }
