@@ -31,6 +31,12 @@
       --danger-soft: rgba(239, 68, 68, 0.12);
       --info: #3b82f6;
       --info-soft: rgba(59, 130, 246, 0.12);
+      --hero-g1: #0f766e;
+      --hero-g2: #059669;
+      --hero-g3: #10b981;
+      --on-accent: #ffffff;
+      --hero-glass: rgba(255, 255, 255, 0.14);
+      --hero-glass-border: rgba(255, 255, 255, 0.22);
       --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
       --radius: 18px;
       --radius-sm: 12px;
@@ -63,15 +69,18 @@
       margin: 0;
       padding: 0;
       width: 100%;
-      max-width: 100%;
-      overflow-x: hidden;
-      overscroll-behavior-y: contain;
-      touch-action: pan-y;
       -webkit-text-size-adjust: 100%;
       background: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
       line-height: 1.45;
+    }
+
+    html {
+      overscroll-behavior-y: none;
+    }
+
+    body {
       min-height: 100%;
     }
 
@@ -84,8 +93,6 @@
       display: flex;
       min-height: 100vh;
       width: 100%;
-      max-width: 100%;
-      overflow-x: hidden;
     }
 
     /* Desktop Sidebar */
@@ -112,14 +119,14 @@
       width: 40px;
       height: 40px;
       border-radius: 12px;
-      background: linear-gradient(135deg, #10b981, #0f766e);
-      color: #fff;
+      background: linear-gradient(135deg, var(--accent), var(--hero-g1));
+      color: var(--on-accent);
       font-weight: 800;
       font-size: 20px;
       display: grid;
       place-items: center;
       flex-shrink: 0;
-      box-shadow: 0 6px 14px rgba(16, 185, 129, 0.28);
+      box-shadow: 0 6px 14px var(--accent-soft);
     }
 
     .brand-title {
@@ -181,6 +188,7 @@
       width: 100%;
       min-width: 0;
       max-width: 100%;
+      overflow-x: clip;
       padding-bottom: calc(var(--nav-height) + 28px + env(safe-area-inset-bottom));
     }
 
@@ -303,15 +311,16 @@
     }
 
     .hero-card {
-      background: linear-gradient(135deg, #0f766e 0%, #059669 55%, #10b981 100%);
-      color: #ffffff;
+      background: linear-gradient(135deg, var(--hero-g1) 0%, var(--hero-g2) 55%, var(--hero-g3) 100%);
+      color: var(--on-accent);
       border: none;
       position: relative;
       overflow: hidden;
     }
 
     .hero-card.over-budget {
-      background: linear-gradient(135deg, #991b1b 0%, #dc2626 60%, #ef4444 100%);
+      background: linear-gradient(135deg, #7f1d1d 0%, #b91c1c 60%, #dc2626 100%);
+      color: #ffffff;
     }
 
     .hero-card::after {
@@ -341,8 +350,8 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      background: rgba(255, 255, 255, 0.16);
-      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: var(--hero-glass);
+      border: 1px solid var(--hero-glass-border);
       border-radius: 14px;
       padding: 6px 12px;
       backdrop-filter: blur(6px);
@@ -377,8 +386,8 @@
     }
 
     .hero-kpi {
-      background: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: var(--hero-glass);
+      border: 1px solid var(--hero-glass-border);
       border-radius: 14px;
       padding: 12px 14px;
     }
@@ -445,10 +454,10 @@
 
     .btn-primary {
       background: var(--accent);
-      color: #fff;
+      color: var(--on-accent);
     }
 
-    .btn-primary:hover { background: var(--accent-dark); }
+    .btn-primary:hover { filter: brightness(0.92); }
 
     .btn-ghost {
       background: var(--surface-2);
@@ -500,8 +509,8 @@
       gap: 5px;
       font-size: 11px;
       font-weight: 600;
-      background: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: var(--hero-glass);
+      border: 1px solid var(--hero-glass-border);
       border-radius: 999px;
       padding: 3px 8px;
       max-width: 100%;
@@ -1047,7 +1056,72 @@
     .ptr-indicator.ready,
     .ptr-indicator.refreshing {
       border-color: var(--accent);
-      box-shadow: 0 5px 20px rgba(16, 185, 129, 0.38);
+      box-shadow: 0 5px 20px var(--accent-soft);
+    }
+
+    /* Color Settings Swatches */
+    .color-setting {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .color-setting-label {
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .color-setting-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: -4px;
+    }
+
+    .swatch-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+    }
+
+    .swatch {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 2px solid var(--surface);
+      box-shadow: 0 0 0 1px var(--border);
+      cursor: pointer;
+      padding: 0;
+      display: grid;
+      place-items: center;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 800;
+      transition: transform 0.12s, box-shadow 0.15s;
+    }
+
+    .swatch:active { transform: scale(0.92); }
+
+    .swatch.selected {
+      box-shadow: 0 0 0 2.5px var(--text);
+      transform: scale(1.06);
+    }
+
+    .swatch-default {
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 11px;
+    }
+
+    .color-preview {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 12px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      font-size: 13px;
     }
 
     .ptr-ring {
@@ -1238,9 +1312,9 @@
     <svg class="ptr-euro-svg" viewBox="0 0 40 40" aria-hidden="true">
       <defs>
         <linearGradient id="ptrEuroGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#34d399" />
-          <stop offset="55%" stop-color="#10b981" />
-          <stop offset="100%" stop-color="#059669" />
+          <stop offset="0%" style="stop-color:var(--hero-g3)" />
+          <stop offset="55%" style="stop-color:var(--accent)" />
+          <stop offset="100%" style="stop-color:var(--hero-g2)" />
         </linearGradient>
         <mask id="ptrEuroMask">
           <rect width="40" height="40" fill="#000000" />
@@ -1282,6 +1356,7 @@
       <div class="sidebar-footer">
         <button class="btn btn-ghost" id="btnInstallSidebar" style="display:none;">📲 Installa App</button>
         <button class="btn btn-ghost" id="btnSyncSidebar" onclick="openBackupModal()">☁️ Account &amp; Sync</button>
+        <button class="btn btn-ghost" onclick="openColorSettings()">🎨 Colori App</button>
         <button class="btn btn-ghost" onclick="toggleTheme()" id="btnThemeSidebar">🌙 Tema Scuro</button>
       </div>
     </aside>
@@ -1302,6 +1377,7 @@
             <span class="sync-dot" id="syncDotTop"></span>
             <span id="syncTextTop">Sync</span>
           </button>
+          <button class="icon-btn" onclick="openColorSettings()" title="Impostazioni colori">🎨</button>
           <button class="icon-btn" onclick="toggleTheme()" id="btnThemeTop" title="Cambia tema">🌙</button>
         </div>
       </header>
@@ -1489,9 +1565,9 @@
             </div>
             <div class="chart-box" id="annualChart"></div>
             <div class="chart-legend">
-              <span class="legend-item"><span class="legend-swatch" style="background:#10b981;"></span> Risparmio mensile positivo</span>
+              <span class="legend-item"><span class="legend-swatch" style="background:var(--accent);"></span> Risparmio mensile positivo</span>
               <span class="legend-item"><span class="legend-swatch" style="background:#ef4444;"></span> Mese in rosso (sforato)</span>
-              <span class="legend-item"><span class="legend-swatch" style="background:#3b82f6;border-radius:999px;"></span> Risparmio cumulato (totale nel tempo)</span>
+              <span class="legend-item"><span class="legend-swatch" style="background:var(--info);border-radius:999px;"></span> Risparmio cumulato (totale nel tempo)</span>
             </div>
           </div>
 
@@ -1739,9 +1815,44 @@
         </div>
         <button class="btn btn-danger-ghost" style="width:100%;" onclick="resetAllData()">🗑️ Azzera tutti i dati</button>
         <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--text-muted);padding-top:4px;">
-          <span>Versione <strong id="appVersionLabel">1.5</strong></span>
+          <span>Versione <strong id="appVersionLabel">1.6</strong></span>
           <button type="button" class="btn btn-ghost btn-sm" onclick="checkForAppUpdate(true)">🔍 Controlla aggiornamenti</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Color Settings -->
+  <div class="modal-backdrop" id="colorModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 class="modal-title">🎨 Impostazioni Colori</h3>
+        <button class="icon-btn" onclick="closeModal('colorModal')">✕</button>
+      </div>
+      <div class="stack">
+        <div class="color-setting">
+          <div class="color-setting-label">Colore delle scritte</div>
+          <div class="color-setting-hint">Testi principali dell'app (adattati automaticamente per restare leggibili)</div>
+          <div class="swatch-row" id="swatchesText"></div>
+        </div>
+        <div class="color-setting">
+          <div class="color-setting-label">Colore sfondo e dettagli (ex blu)</div>
+          <div class="color-setting-hint">Sfondo delle pagine, riquadri e linea del grafico annuale</div>
+          <div class="swatch-row" id="swatchesSecondary"></div>
+        </div>
+        <div class="color-setting">
+          <div class="color-setting-label">Colore principale (ex verde)</div>
+          <div class="color-setting-hint">Riquadro budget, pulsanti, simbolo € e scritte evidenziate (con contrasto automatico)</div>
+          <div class="swatch-row" id="swatchesPrimary"></div>
+        </div>
+        <div class="color-preview">
+          <span style="font-weight:800;">Anteprima:</span>
+          <span class="badge badge-ok">+30 €</span>
+          <span class="text-green">Risparmio</span>
+          <span class="badge badge-info">Piano</span>
+          <button type="button" class="btn btn-primary btn-sm">Pulsante</button>
+        </div>
+        <button type="button" class="btn btn-ghost" style="width:100%;" onclick="resetColors()">↺ Ripristina colori originali</button>
       </div>
     </div>
   </div>
@@ -1769,13 +1880,13 @@
   <script>
     const STORAGE_KEY = 'budget_studente_padova_v1';
     const LAST_SEEN_VERSION_KEY = 'budget_last_seen_version';
-    const APP_VERSION = '1.5';
-    const APP_VERSION_CODE = 6;
+    const APP_VERSION = '1.6';
+    const APP_VERSION_CODE = 7;
     const VERSION_JSON_URL = 'https://gabrielabramorancan-creator.github.io/budget-studente/version.json';
     const DEFAULT_APK_URL = 'https://github.com/gabrielabramorancan-creator/budget-studente/releases/download/latest/BudgetStudente.apk';
     const WHATS_NEW_NOTES = [
-      '💶 Nuova animazione di aggiornamento: trascinando verso il basso in cima alla pagina, il simbolo € si riempie man mano fino a completarsi e sincronizza subito i dati.',
-      '☁️ Sincronizzazione in tempo reale sempre più fluida tra telefono, tablet e PC.'
+      '🛠️ Risolto il blocco dello scorrimento su Android: ora le pagine scorrono normalmente e lo swipe con il simbolo € si attiva solo in cima alla pagina.',
+      '🎨 Nuove impostazioni colori (icona 🎨): scegli tra i colori dell\'arcobaleno il colore delle scritte, il colore principale e quello secondario dell\'app.'
     ];
     const MONTHS_IT = [
       'Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno',
@@ -1820,6 +1931,7 @@
         monthOverrides: {},
         expenses: [],
         goals: defaultGoals(),
+        colors: { text: '', primary: 'verde', secondary: 'blu' },
         migrated_v2: true,
         updatedAt: 0
       };
@@ -1912,11 +2024,194 @@
     }
 
     /* ==================== THEME & NAVIGATION ==================== */
+    const RAINBOW = {
+      rosso: {
+        name: 'Rosso', base: '#ef4444', deep: '#b91c1c', bright: '#fca5a5',
+        textLight: '#881337', textDark: '#fecdd3', onAccent: '#ffffff',
+        grad: ['#991b1b', '#dc2626', '#ef4444'],
+        dark:  ['#1c0b0e', '#2a1216', '#38181e', '#52232b'],
+        light: ['#fdf2f2', '#ffffff', '#fef6f6', '#f4cccc']
+      },
+      arancione: {
+        name: 'Arancione', base: '#f97316', deep: '#c2410c', bright: '#fdba74',
+        textLight: '#7c2d12', textDark: '#fed7aa', onAccent: '#ffffff',
+        grad: ['#9a3412', '#ea580c', '#f97316'],
+        dark:  ['#1c1108', '#2a1a0d', '#382312', '#52341b'],
+        light: ['#fff6ed', '#ffffff', '#fffaf5', '#f5d7bc']
+      },
+      giallo: {
+        name: 'Giallo', base: '#eab308', deep: '#854d0e', bright: '#fde047',
+        textLight: '#713f12', textDark: '#fef08a', onAccent: '#1c1917',
+        grad: ['#ca8a04', '#eab308', '#facc15'],
+        dark:  ['#191507', '#26200b', '#332b10', '#4d4119'],
+        light: ['#fefce8', '#ffffff', '#fefdf3', '#ebe0a3']
+      },
+      verde: {
+        name: 'Verde', base: '#10b981', deep: '#047857', bright: '#6ee7b7',
+        textLight: '#064e3b', textDark: '#a7f3d0', onAccent: '#ffffff',
+        grad: ['#0f766e', '#059669', '#10b981'],
+        dark:  ['#071a14', '#0e2920', '#14382c', '#1f5241'],
+        light: ['#f0fdf7', '#ffffff', '#f6fef9', '#c7ebd7']
+      },
+      blu: {
+        name: 'Blu', base: '#3b82f6', deep: '#1d4ed8', bright: '#93c5fd',
+        textLight: '#1e3a8a', textDark: '#bfdbfe', onAccent: '#ffffff',
+        grad: ['#1e3a8a', '#2563eb', '#3b82f6'],
+        dark:  ['#0b1120', '#131c31', '#1b2640', '#253352'],
+        light: ['#f3f6f5', '#ffffff', '#f8faf9', '#e2e8f0']
+      },
+      indaco: {
+        name: 'Indaco', base: '#6366f1', deep: '#4338ca', bright: '#a5b4fc',
+        textLight: '#312e81', textDark: '#c7d2fe', onAccent: '#ffffff',
+        grad: ['#312e81', '#4f46e5', '#6366f1'],
+        dark:  ['#0e0f24', '#181a38', '#22254d', '#32366e'],
+        light: ['#f3f4ff', '#ffffff', '#f8f8ff', '#d5d8f8']
+      },
+      viola: {
+        name: 'Viola', base: '#a855f7', deep: '#7e22ce', bright: '#d8b4fe',
+        textLight: '#581c87', textDark: '#e9d5ff', onAccent: '#ffffff',
+        grad: ['#581c87', '#9333ea', '#a855f7'],
+        dark:  ['#170c24', '#241438', '#311c4d', '#482a6e'],
+        light: ['#faf5ff', '#ffffff', '#fcf9ff', '#e4d0f8']
+      }
+    };
+
+    const CONTRAST_PARTNER = {
+      rosso:     ['verde', 'blu', 'giallo'],
+      arancione: ['blu', 'verde', 'viola'],
+      giallo:    ['indaco', 'blu', 'viola'],
+      verde:     ['giallo', 'blu', 'arancione'],
+      blu:       ['verde', 'giallo', 'arancione'],
+      indaco:    ['giallo', 'verde', 'arancione'],
+      viola:     ['verde', 'giallo', 'blu']
+    };
+
+    function pickHighContrastKey(preferredKey, avoidA, avoidB, avoidRed) {
+      const bad = new Set([avoidA, avoidB].filter(Boolean));
+      if (avoidRed) bad.add('rosso');
+      if (!bad.has(preferredKey)) return preferredKey;
+      const candidates = (CONTRAST_PARTNER[preferredKey] || ['verde', 'blu', 'giallo']).concat(Object.keys(RAINBOW));
+      return candidates.find((k) => !bad.has(k)) || 'verde';
+    }
+
+    function hexToRgba(hex, alpha) {
+      const h = hex.replace('#', '');
+      const r = parseInt(h.substring(0, 2), 16);
+      const g = parseInt(h.substring(2, 4), 16);
+      const b = parseInt(h.substring(4, 6), 16);
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    function getColorPrefs() {
+      const c = state.colors || {};
+      return {
+        text: RAINBOW[c.text] ? c.text : '',
+        primary: RAINBOW[c.primary] ? c.primary : 'verde',
+        secondary: RAINBOW[c.secondary] ? c.secondary : 'blu'
+      };
+    }
+
+    function applyColors() {
+      const root = document.documentElement;
+      const isDark = state.theme === 'dark';
+      const prefs = getColorPrefs();
+      const p = RAINBOW[prefs.primary];
+      const s = RAINBOW[prefs.secondary];
+
+      // 1. Surface / page background theme (ex Blu)
+      const surf = isDark ? s.dark : s.light;
+      root.style.setProperty('--bg', surf[0]);
+      root.style.setProperty('--surface', surf[1]);
+      root.style.setProperty('--surface-2', surf[2]);
+      root.style.setProperty('--border', surf[3]);
+
+      // Secondary info color (chart line, info badges) with guaranteed contrast
+      const infoKey = pickHighContrastKey(prefs.secondary, prefs.text, '', false);
+      const infoObj = RAINBOW[infoKey];
+      root.style.setProperty('--info', isDark ? infoObj.bright : infoObj.deep);
+      root.style.setProperty('--info-soft', hexToRgba(infoObj.base, isDark ? 0.22 : 0.13));
+
+      // 2. Primary color (ex Verde): hero card, buttons, € swipe fill
+      root.style.setProperty('--accent', p.base);
+      root.style.setProperty('--hero-g1', p.grad[0]);
+      root.style.setProperty('--hero-g2', p.grad[1]);
+      root.style.setProperty('--hero-g3', p.grad[2]);
+      root.style.setProperty('--on-accent', p.onAccent);
+      if (p.onAccent === '#1c1917') {
+        root.style.setProperty('--hero-glass', 'rgba(0, 0, 0, 0.08)');
+        root.style.setProperty('--hero-glass-border', 'rgba(0, 0, 0, 0.16)');
+      } else {
+        root.style.setProperty('--hero-glass', 'rgba(255, 255, 255, 0.15)');
+        root.style.setProperty('--hero-glass-border', 'rgba(255, 255, 255, 0.24)');
+      }
+
+      // 3. Formerly-green highlight text (--accent-dark, --accent-soft):
+      // Automatically picks a high-contrast color so it NEVER blends with red/background/text!
+      const highlightKey = pickHighContrastKey(prefs.primary, prefs.secondary, prefs.text, true);
+      const hl = RAINBOW[highlightKey];
+      root.style.setProperty('--accent-dark', isDark ? hl.bright : hl.deep);
+      root.style.setProperty('--accent-soft', hexToRgba(hl.base, isDark ? 0.22 : 0.13));
+
+      // 4. Main text color: crisp dark shade in light mode, bright legible shade in dark mode
+      if (prefs.text) {
+        const t = RAINBOW[prefs.text];
+        root.style.setProperty('--text', isDark ? t.textDark : t.textLight);
+      } else {
+        root.style.removeProperty('--text');
+      }
+
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', p.base);
+    }
+
+    function renderColorSwatches() {
+      const prefs = getColorPrefs();
+      const keys = Object.keys(RAINBOW);
+      const makeRow = (slot, includeDefault) => {
+        let html = '';
+        if (includeDefault) {
+          html += `<button type="button" class="swatch swatch-default ${prefs[slot] === '' ? 'selected' : ''}" title="Predefinito" onclick="setAppColor('${slot}', '')">Aa</button>`;
+        }
+        html += keys.map((k) => {
+          const c = RAINBOW[k];
+          const sel = prefs[slot] === k;
+          return `<button type="button" class="swatch ${sel ? 'selected' : ''}" style="background:${c.base};color:${c.onAccent};" title="${c.name}" aria-label="${c.name}" onclick="setAppColor('${slot}', '${k}')">${sel ? '✓' : ''}</button>`;
+        }).join('');
+        return html;
+      };
+      document.getElementById('swatchesText').innerHTML = makeRow('text', true);
+      document.getElementById('swatchesPrimary').innerHTML = makeRow('primary', false);
+      document.getElementById('swatchesSecondary').innerHTML = makeRow('secondary', false);
+    }
+
+    function openColorSettings() {
+      renderColorSwatches();
+      openModal('colorModal');
+    }
+
+    function setAppColor(slot, key) {
+      state.colors = { ...getColorPrefs(), [slot]: key };
+      saveState();
+      applyColors();
+      renderColorSwatches();
+      renderAll();
+    }
+
+    function resetColors() {
+      state.colors = { text: '', primary: 'verde', secondary: 'blu' };
+      saveState();
+      applyColors();
+      renderColorSwatches();
+      renderAll();
+      showToast('Colori originali ripristinati');
+    }
+
     function applyTheme() {
       document.documentElement.setAttribute('data-theme', state.theme);
       const isDark = state.theme === 'dark';
       document.getElementById('btnThemeTop').textContent = isDark ? '☀️' : '🌙';
       document.getElementById('btnThemeSidebar').textContent = isDark ? '☀️ Tema Chiaro' : '🌙 Tema Scuro';
+      applyColors();
     }
 
     function toggleTheme() {
@@ -2494,10 +2789,10 @@
         const yVal = yOf(r.savings);
         const top = Math.min(yVal, zeroY);
         const h = Math.max(2, Math.abs(zeroY - yVal));
-        const fill = r.savings >= 0 ? '#10b981' : '#ef4444';
+        const fill = r.savings >= 0 ? 'var(--accent)' : '#ef4444';
 
         barsSvg += `
-          <rect x="${cx - barW / 2}" y="${top}" width="${barW}" height="${h}" rx="5" fill="${fill}" opacity="0.85">
+          <rect x="${cx - barW / 2}" y="${top}" width="${barW}" height="${h}" rx="5" style="fill:${fill}" opacity="0.85">
             <title>${fmtMonthLong(r.ym)}: ${fmtEur(r.savings)} (Accumulato: ${fmtEur(r.cumulative)})</title>
           </rect>
         `;
@@ -2505,19 +2800,19 @@
         const cy = yOf(r.cumulative);
         pts.push(`${cx},${cy}`);
         dotsSvg += `
-          <circle cx="${cx}" cy="${cy}" r="4.2" fill="#3b82f6" stroke="var(--surface)" stroke-width="2">
+          <circle cx="${cx}" cy="${cy}" r="4.2" style="fill:var(--info)" stroke="var(--surface)" stroke-width="2">
             <title>${fmtMonthLong(r.ym)} • Totale accumulato: ${fmtEur(r.cumulative)}</title>
           </circle>
         `;
 
         if (idx === rows.length - 1 || idx === 5) {
-          dotsSvg += `<text x="${cx}" y="${cy - 9}" text-anchor="middle" font-size="10" font-weight="700" fill="#3b82f6">${Math.round(r.cumulative)}€</text>`;
+          dotsSvg += `<text x="${cx}" y="${cy - 9}" text-anchor="middle" font-size="10" font-weight="700" style="fill:var(--info)">${Math.round(r.cumulative)}€</text>`;
         }
 
         labelsSvg += `<text x="${cx}" y="${H - 10}" text-anchor="middle" font-size="10" fill="var(--text-muted)">${fmtMonthShort(r.ym)}</text>`;
       });
 
-      const lineSvg = `<polyline fill="none" stroke="#3b82f6" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" points="${pts.join(' ')}" />`;
+      const lineSvg = `<polyline fill="none" style="stroke:var(--info)" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" points="${pts.join(' ')}" />`;
 
       document.getElementById('annualChart').innerHTML = `
         <svg viewBox="0 0 ${W} ${H}" style="width:100%;min-width:520px;height:auto;display:block;">
@@ -3275,47 +3570,78 @@
         setFillProgress(0);
       }
 
+      function getScrollTop() {
+        const se = document.scrollingElement || document.documentElement;
+        return Math.max(
+          window.scrollY || window.pageYOffset || 0,
+          se ? se.scrollTop : 0,
+          document.documentElement ? document.documentElement.scrollTop : 0,
+          document.body ? document.body.scrollTop : 0
+        );
+      }
+
+      // Gesture mode: 'idle' | 'undecided' | 'pull' | 'scroll'
+      let mode = 'idle';
+
       window.addEventListener('touchstart', (e) => {
+        mode = 'idle';
+        pullDist = 0;
         if (refreshing || e.touches.length !== 1) return;
-        if (window.scrollY > 2) return;
+        if (getScrollTop() > 0) return;
         if (document.querySelector('.modal-backdrop.open')) return;
         const tag = (e.target && e.target.tagName) || '';
         if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+        if (e.target && e.target.closest && e.target.closest('.table-wrap, .chart-box')) return;
         startY = e.touches[0].clientY;
         startX = e.touches[0].clientX;
-        pulling = true;
-        pullDist = 0;
+        mode = 'undecided';
       }, { passive: true });
 
       window.addEventListener('touchmove', (e) => {
-        if (!pulling || refreshing || e.touches.length !== 1) return;
+        if (mode === 'idle' || mode === 'scroll' || refreshing) return;
+        if (e.touches.length !== 1) {
+          if (mode === 'pull') resetIndicator();
+          mode = 'scroll';
+          return;
+        }
         const dy = e.touches[0].clientY - startY;
         const dx = Math.abs(e.touches[0].clientX - startX);
-        if (dy <= 0 || window.scrollY > 2) {
-          if (pullDist > 0) resetIndicator();
-          pulling = false;
+
+        if (mode === 'undecided') {
+          if (dy < -2) {
+            mode = 'scroll';
+            return;
+          }
+          if (dy < 14 && dx < 12) return;
+          if (dy >= 14 && dy > dx * 1.5 && getScrollTop() <= 0) {
+            mode = 'pull';
+          } else {
+            mode = 'scroll';
+            return;
+          }
+        }
+
+        // mode === 'pull'
+        if (dy <= 0 || getScrollTop() > 0) {
+          resetIndicator();
+          mode = 'scroll';
           return;
         }
-        if (pullDist === 0 && dx > dy) {
-          pulling = false;
-          return;
-        }
-        if (dy > 8) {
-          e.preventDefault();
-          pullDist = dy;
-          const progress = Math.min(1, (dy - 8) / (THRESHOLD - 8));
-          const dampedY = Math.min(dy * 0.48, 74) - 18;
-          const scale = 0.92 + progress * 0.1;
-          indicator.classList.add('dragging', 'visible');
-          indicator.classList.toggle('ready', progress >= 1);
-          indicator.style.transform = `translate(-50%, ${Math.round(dampedY)}px) scale(${scale.toFixed(3)})`;
-          setFillProgress(progress);
-        }
+        if (e.cancelable) e.preventDefault();
+        pullDist = dy;
+        const progress = Math.min(1, (dy - 10) / (THRESHOLD - 10));
+        const dampedY = Math.min(dy * 0.48, 74) - 18;
+        const scale = 0.92 + Math.max(0, progress) * 0.1;
+        indicator.classList.add('dragging', 'visible');
+        indicator.classList.toggle('ready', progress >= 1);
+        indicator.style.transform = `translate(-50%, ${Math.round(dampedY)}px) scale(${scale.toFixed(3)})`;
+        setFillProgress(progress);
       }, { passive: false });
 
       window.addEventListener('touchend', async () => {
-        if (!pulling || refreshing) return;
-        pulling = false;
+        const wasPull = mode === 'pull';
+        mode = 'idle';
+        if (!wasPull || refreshing) return;
         if (pullDist < THRESHOLD) {
           resetIndicator();
           return;
@@ -3339,10 +3665,8 @@
       }, { passive: true });
 
       window.addEventListener('touchcancel', () => {
-        if (pulling && !refreshing) {
-          pulling = false;
-          resetIndicator();
-        }
+        if (mode === 'pull' && !refreshing) resetIndicator();
+        mode = 'idle';
       }, { passive: true });
     }
 

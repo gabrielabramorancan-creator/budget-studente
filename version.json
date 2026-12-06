@@ -1,9 +1,9 @@
 {
-  "version": "1.5",
-  "versionCode": 6,
+  "version": "1.6",
+  "versionCode": 7,
   "apkUrl": "https://github.com/gabrielabramorancan-creator/budget-studente/releases/download/latest/BudgetStudente.apk",
   "notes": [
-    "💶 Nuova animazione allo swipe verso il basso: il simbolo € (compatto come il cerchietto di Chrome) si riempie gradualmente fino a completarsi e sincronizza subito i dati.",
-    "☁️ Sincronizzazione in tempo reale sempre più fluida tra telefono, tablet e PC."
+    "🛠️ Risolto il blocco dello scorrimento su Android: ora le pagine scorrono normalmente e lo swipe con il simbolo € si attiva solo in cima alla pagina.",
+    "🎨 Nuove impostazioni colori (icona 🎨): scegli tra i colori dell'arcobaleno il colore delle scritte, il colore principale e quello secondario dell'app."
   ]
 }
