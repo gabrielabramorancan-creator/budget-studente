@@ -11,6 +11,9 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" defer></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" defer></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js" defer></script>
   <style>
     :root {
       --bg: #f3f6f5;
@@ -481,6 +484,36 @@
       transition: width 0.25s ease;
     }
 
+    .alloc-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .alloc-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      padding: 3px 8px;
+      max-width: 100%;
+    }
+
+    .alloc-legend-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 1.5px solid rgba(255, 255, 255, 0.8);
+    }
+
     .hero-note {
       margin-top: 12px;
       font-size: 13px;
@@ -873,11 +906,99 @@
     .modal {
       width: 100%;
       max-width: 460px;
+      max-height: 90vh;
+      overflow-y: auto;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 20px;
       padding: 20px;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    }
+
+    .sync-pill {
+      height: 38px;
+      padding: 0 11px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .sync-dot.ok { background: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .sync-dot.busy { background: var(--warn); }
+    .sync-dot.err { background: var(--danger); }
+
+    .google-btn {
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: #ffffff;
+      color: #1f2937;
+      border: 1px solid #cbd5e1;
+      border-radius: 11px;
+      padding: 11px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+    }
+
+    .google-btn:hover { background: #f8fafc; }
+
+    .privacy-box {
+      background: var(--accent-soft);
+      border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .cloud-user-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .divider-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .divider-label::before, .divider-label::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border);
     }
 
     .modal-head {
@@ -1033,7 +1154,7 @@
 
       <div class="sidebar-footer">
         <button class="btn btn-ghost" id="btnInstallSidebar" style="display:none;">📲 Installa App</button>
-        <button class="btn btn-ghost" onclick="openBackupModal()">💾 Backup / Trasferisci</button>
+        <button class="btn btn-ghost" id="btnSyncSidebar" onclick="openBackupModal()">☁️ Account &amp; Sync</button>
         <button class="btn btn-ghost" onclick="toggleTheme()" id="btnThemeSidebar">🌙 Tema Scuro</button>
       </div>
     </aside>
@@ -1050,7 +1171,10 @@
         </div>
         <div class="topbar-actions">
           <button class="icon-btn" id="btnInstallTop" title="Installa come App" style="display:none;">📲</button>
-          <button class="icon-btn" onclick="openBackupModal()" title="Backup e sincronizzazione PC/Telefono">💾</button>
+          <button class="sync-pill" id="syncPillTop" onclick="openBackupModal()" title="Sincronizzazione Cloud e Backup">
+            <span class="sync-dot" id="syncDotTop"></span>
+            <span id="syncTextTop">Sync</span>
+          </button>
           <button class="icon-btn" onclick="toggleTheme()" id="btnThemeTop" title="Cambia tema">🌙</button>
         </div>
       </header>
@@ -1095,6 +1219,7 @@
             </div>
 
             <div class="alloc-bar" id="allocBar"></div>
+            <div class="alloc-legend" id="allocLegend"></div>
             <div class="hero-note">
               <span id="heroStatusMsg"></span>
               <span id="heroPayYourself" style="font-weight:700;"></span>
@@ -1418,23 +1543,73 @@
     </div>
   </div>
 
-  <!-- Modal: Backup & Sync -->
+  <!-- Modal: Cloud Sync & Backup -->
   <div class="modal-backdrop" id="backupModal">
     <div class="modal">
       <div class="modal-head">
-        <h3 class="modal-title">Backup &amp; Trasferimento PC ↔ Telefono</h3>
+        <h3 class="modal-title">Sincronizzazione Cloud &amp; Backup</h3>
         <button class="icon-btn" onclick="closeModal('backupModal')">✕</button>
       </div>
       <div class="stack">
-        <p style="font-size:13px;color:var(--text-muted);margin:0;">
-          Tutti i tuoi dati sono salvati automaticamente sul dispositivo (anche offline). Per spostarli tra PC e telefono o fare una copia di sicurezza, esporta o importa un file JSON.
-        </p>
-        <button class="btn btn-primary" style="width:100%;" onclick="exportBackup()">⬇️ Scarica Backup (.json)</button>
-        <label class="btn btn-ghost" style="width:100%;cursor:pointer;">
-          ⬆️ Carica Backup (.json)
-          <input type="file" accept=".json,application/json" style="display:none;" onchange="importBackup(event)" />
-        </label>
-        <hr style="border:none;border-top:1px solid var(--border);margin:4px 0;" />
+        <div class="privacy-box">
+          <strong>🔒 Alta Sicurezza &amp; Privacy:</strong> i tuoi dati viaggiano cifrati (HTTPS) su server europei (Milano) e sono protetti da regole personali: <strong>solo il tuo account</strong> può leggerli o modificarli.
+        </div>
+
+        <!-- Signed OUT panel -->
+        <div id="cloudSignedOut" class="stack">
+          <div id="cloudEnvHint" style="display:none;font-size:12px;color:var(--text-muted);background:var(--warn-soft);padding:10px 12px;border-radius:11px;"></div>
+
+          <button type="button" class="google-btn" id="btnGoogleSignIn" onclick="signInWithGoogle()">
+            <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+              <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+              <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+              <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+              <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+            </svg>
+            <span>Accedi con Google (Sync istantaneo)</span>
+          </button>
+
+          <div class="divider-label">oppure Email e Password (anche su APK)</div>
+
+          <div class="field">
+            <label for="authEmail">Email</label>
+            <input id="authEmail" type="email" autocomplete="email" placeholder="la-tua-email@gmail.com" />
+          </div>
+          <div class="field">
+            <label for="authPassword">Password (min. 6 caratteri)</label>
+            <input id="authPassword" type="password" autocomplete="current-password" placeholder="••••••••" />
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <button type="button" class="btn btn-primary" onclick="signInWithEmail('login')">Accedi</button>
+            <button type="button" class="btn btn-ghost" onclick="signInWithEmail('register')">Crea Account</button>
+          </div>
+          <div id="cloudAuthMsg" style="font-size:12px;color:var(--danger);display:none;"></div>
+        </div>
+
+        <!-- Signed IN panel -->
+        <div id="cloudSignedIn" class="stack" style="display:none;">
+          <div class="cloud-user-card">
+            <div style="min-width:0;">
+              <div style="font-weight:800;font-size:14px;overflow:hidden;text-overflow:ellipsis;" id="cloudUserName">Utente</div>
+              <div style="font-size:12px;color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;" id="cloudUserEmail"></div>
+              <div style="font-size:11px;color:var(--accent-dark);font-weight:700;margin-top:4px;" id="cloudLastSync">✅ Sincronizzazione in tempo reale attiva</div>
+            </div>
+            <span class="badge badge-ok">Attivo</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <button type="button" class="btn btn-primary" onclick="forceCloudSync()">🔄 Sincronizza ora</button>
+            <button type="button" class="btn btn-ghost" onclick="signOutCloud()">Esci</button>
+          </div>
+        </div>
+
+        <div class="divider-label">Backup Manuale Locale</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button class="btn btn-ghost" onclick="exportBackup()">⬇️ Esporta .json</button>
+          <label class="btn btn-ghost" style="cursor:pointer;">
+            ⬆️ Importa .json
+            <input type="file" accept=".json,application/json" style="display:none;" onchange="importBackup(event)" />
+          </label>
+        </div>
         <button class="btn btn-danger-ghost" style="width:100%;" onclick="resetAllData()">🗑️ Azzera tutti i dati</button>
       </div>
     </div>
@@ -1487,13 +1662,21 @@
         monthOverrides: {},
         expenses: [],
         goals: defaultGoals(),
-        migrated_v2: true
+        migrated_v2: true,
+        updatedAt: 0
       };
     }
 
     let state = loadState();
     let activeTab = 'piano';
     let deferredInstallPrompt = null;
+    const DEVICE_ID = 'dev_' + Math.random().toString(36).slice(2, 10);
+    let firebaseAuth = null;
+    let firestoreDb = null;
+    let currentUser = null;
+    let unsubscribeCloud = null;
+    let cloudPushTimer = null;
+    let cloudReady = false;
 
     function loadState() {
       try {
@@ -1521,11 +1704,17 @@
       }
     }
 
-    function saveState() {
+    function saveState(opts = {}) {
+      if (!opts.skipCloud) {
+        state.updatedAt = Date.now();
+      }
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {
         console.error('Impossibile salvare in localStorage', e);
+      }
+      if (!opts.skipCloud && currentUser && firestoreDb) {
+        scheduleCloudPush();
       }
     }
 
@@ -1719,18 +1908,8 @@
       document.getElementById('heroMonthlySave').textContent = (monthlySave > 0 ? '+' : '') + fmtEur(monthlySave);
       document.getElementById('heroYearlySave').textContent = (yearlySave > 0 ? '+' : '') + fmtEur(yearlySave);
 
-      // Stacked bar
-      const allocBar = document.getElementById('allocBar');
-      const denom = Math.max(budget, planned, 1);
-      let segs = state.categories.map((c) => {
-        const w = ((Number(c.budget) || 0) / denom) * 100;
-        return `<div class="alloc-seg" style="width:${w}%;background:${c.color};" title="${escapeHtml(c.name)}: ${fmtEur(c.budget)}"></div>`;
-      }).join('');
-      if (monthlySave > 0) {
-        const sw = (monthlySave / denom) * 100;
-        segs += `<div class="alloc-seg" style="width:${sw}%;background:rgba(255,255,255,0.88);" title="Risparmio: ${fmtEur(monthlySave)}"></div>`;
-      }
-      allocBar.innerHTML = segs;
+      // Stacked bar & color legend
+      renderAllocBarAndLegend(budget, planned, monthlySave);
 
       document.getElementById('heroStatusMsg').textContent =
         monthlySave > 0
@@ -1800,6 +1979,31 @@
       renderAll();
     }
 
+    function renderAllocBarAndLegend(budget, planned, monthlySave) {
+      const denom = Math.max(budget, planned, 1);
+      let segs = state.categories.map((c) => {
+        const w = ((Number(c.budget) || 0) / denom) * 100;
+        return `<div class="alloc-seg" style="width:${w}%;background:${c.color};" title="${escapeHtml(c.name)}: ${fmtEur(c.budget)}"></div>`;
+      }).join('');
+      if (monthlySave > 0) {
+        segs += `<div class="alloc-seg" style="width:${(monthlySave / denom) * 100}%;background:rgba(255,255,255,0.92);" title="Risparmio: ${fmtEur(monthlySave)}"></div>`;
+      }
+      document.getElementById('allocBar').innerHTML = segs;
+
+      let legend = state.categories
+        .filter((c) => (Number(c.budget) || 0) > 0)
+        .map((c) => {
+          const val = Number(c.budget) || 0;
+          const pct = Math.round((val / denom) * 100);
+          return `<span class="alloc-legend-item"><span class="alloc-legend-dot" style="background:${c.color};"></span><span>${escapeHtml(c.name)} (${pct}%)</span></span>`;
+        }).join('');
+      if (monthlySave > 0) {
+        const spct = Math.round((monthlySave / denom) * 100);
+        legend += `<span class="alloc-legend-item"><span class="alloc-legend-dot" style="background:#ffffff;"></span><span>Risparmio (${spct}%)</span></span>`;
+      }
+      document.getElementById('allocLegend').innerHTML = legend;
+    }
+
     function renderHeroOnly() {
       const budget = Number(state.monthlyBudget) || 0;
       const planned = getPlannedTotal();
@@ -1814,15 +2018,7 @@
       document.getElementById('heroMonthlySave').textContent = (monthlySave > 0 ? '+' : '') + fmtEur(monthlySave);
       document.getElementById('heroYearlySave').textContent = (yearlySave > 0 ? '+' : '') + fmtEur(yearlySave);
 
-      const denom = Math.max(budget, planned, 1);
-      let segs = state.categories.map((c) => {
-        const w = ((Number(c.budget) || 0) / denom) * 100;
-        return `<div class="alloc-seg" style="width:${w}%;background:${c.color};"></div>`;
-      }).join('');
-      if (monthlySave > 0) {
-        segs += `<div class="alloc-seg" style="width:${(monthlySave / denom) * 100}%;background:rgba(255,255,255,0.88);"></div>`;
-      }
-      document.getElementById('allocBar').innerHTML = segs;
+      renderAllocBarAndLegend(budget, planned, monthlySave);
       document.getElementById('heroStatusMsg').textContent =
         monthlySave > 0
           ? `✅ Ottimo! Metti da parte il ${budget > 0 ? Math.round((monthlySave / budget) * 100) : 0}% ogni mese.`
@@ -2399,7 +2595,11 @@
       renderObiettivi();
     }
 
-    function openBackupModal() { openModal('backupModal'); }
+    function openBackupModal() {
+      showCloudError('');
+      updateCloudModalUI();
+      openModal('backupModal');
+    }
 
     function exportBackup() {
       const json = JSON.stringify(state, null, 2);
@@ -2462,12 +2662,288 @@
       showToast('Applicazione resettata');
     }
 
+    /* ==================== CLOUD SYNC (FIREBASE AUTH + FIRESTORE) ==================== */
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyCbmPU_ggAAhJcZI-WON_jl7eL3fcw6Ncs",
+      authDomain: "budget-studente.firebaseapp.com",
+      projectId: "budget-studente",
+      storageBucket: "budget-studente.firebasestorage.app",
+      messagingSenderId: "876347223401",
+      appId: "1:876347223401:web:903c16823de6092d9961f8"
+    };
+
+    function setSyncBadge(status, label) {
+      const dot = document.getElementById('syncDotTop');
+      const txt = document.getElementById('syncTextTop');
+      const side = document.getElementById('btnSyncSidebar');
+      if (dot) dot.className = 'sync-dot' + (status ? ' ' + status : '');
+      if (txt) txt.textContent = label;
+      if (side) {
+        side.textContent = status === 'ok'
+          ? '☁️ Cloud Attivo'
+          : status === 'busy'
+            ? '🔄 Sincronizzo...'
+            : status === 'err'
+              ? '⚠️ Sync Offline'
+              : '☁️ Account & Sync';
+      }
+    }
+
+    function showCloudError(msg) {
+      const el = document.getElementById('cloudAuthMsg');
+      if (!el) return;
+      if (!msg) {
+        el.style.display = 'none';
+        el.textContent = '';
+      } else {
+        el.style.display = 'block';
+        el.textContent = msg;
+      }
+    }
+
+    function friendlyAuthError(err) {
+      const code = (err && err.code) || '';
+      if (code === 'auth/popup-closed-by-user') return 'Accesso annullato.';
+      if (code === 'auth/invalid-email') return 'Inserisci un indirizzo email valido.';
+      if (code === 'auth/weak-password') return 'La password deve avere almeno 6 caratteri.';
+      if (code === 'auth/email-already-in-use') return 'Questa email è già registrata: clicca "Accedi".';
+      if (code === 'auth/wrong-password' || code === 'auth/invalid-credential' || code === 'auth/user-not-found') {
+        return 'Email o password errati.';
+      }
+      if (code === 'auth/network-request-failed') return 'Nessuna connessione internet disponibile.';
+      if (code === 'auth/unauthorized-domain' || code === 'auth/operation-not-supported-in-this-environment') {
+        return 'Usa il link online su Chrome/Safari per "Accedi con Google", oppure accedi con Email e Password.';
+      }
+      return (err && err.message) ? err.message : 'Errore di accesso. Riprova.';
+    }
+
+    function updateCloudModalUI() {
+      const signedOut = document.getElementById('cloudSignedOut');
+      const signedIn = document.getElementById('cloudSignedIn');
+      const envHint = document.getElementById('cloudEnvHint');
+      const gBtn = document.getElementById('btnGoogleSignIn');
+      if (!signedOut || !signedIn) return;
+
+      const isAndroidWebView = Boolean(window.AndroidBridge);
+      const isFileProto = location.protocol === 'file:';
+
+      if (currentUser) {
+        signedOut.style.display = 'none';
+        signedIn.style.display = 'block';
+        document.getElementById('cloudUserName').textContent = currentUser.displayName || 'Account Cloud';
+        document.getElementById('cloudUserEmail').textContent = currentUser.email || currentUser.uid;
+      } else {
+        signedOut.style.display = 'block';
+        signedIn.style.display = 'none';
+        if (isAndroidWebView) {
+          envHint.style.display = 'block';
+          envHint.innerHTML = '📱 <strong>Nota APK Android:</strong> Google blocca il popup "Accedi con Google" dentro le app WebView. Qui puoi sincronizzare subito con <strong>Email e Password</strong> (stesso account su tutti i dispositivi), oppure aprire la versione web su Chrome per usare Accedi con Google.';
+          if (gBtn) gBtn.style.display = 'none';
+        } else if (isFileProto) {
+          envHint.style.display = 'block';
+          envHint.innerHTML = '💻 <strong>File locale PC:</strong> per usare "Accedi con Google" sul PC apri <strong>gabrielabramorancan-creator.github.io/budget-studente</strong> su Chrome, oppure accedi qui sotto con Email e Password.';
+          if (gBtn) gBtn.style.display = 'none';
+        } else {
+          envHint.style.display = 'none';
+          if (gBtn) gBtn.style.display = 'inline-flex';
+        }
+      }
+    }
+
+    function getUserDocRef(uid) {
+      return firestoreDb.collection('users').doc(uid).collection('data').doc('budget');
+    }
+
+    function scheduleCloudPush() {
+      if (!currentUser || !firestoreDb) return;
+      setSyncBadge('busy', 'Salvo...');
+      clearTimeout(cloudPushTimer);
+      cloudPushTimer = setTimeout(() => {
+        pushStateToCloud(false);
+      }, 650);
+    }
+
+    async function pushStateToCloud(showFeedback = false) {
+      if (!currentUser || !firestoreDb) return;
+      try {
+        setSyncBadge('busy', 'Sync...');
+        const cleanState = JSON.parse(JSON.stringify(state));
+        await getUserDocRef(currentUser.uid).set({
+          state: cleanState,
+          updatedAt: state.updatedAt || Date.now(),
+          lastDeviceId: DEVICE_ID
+        });
+        const nowStr = new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
+        const lastEl = document.getElementById('cloudLastSync');
+        if (lastEl) lastEl.textContent = `✅ Sincronizzato alle ${nowStr}`;
+        setSyncBadge('ok', 'Sync');
+        if (showFeedback) showToast('Dati sincronizzati sul cloud!');
+      } catch (err) {
+        console.error('Cloud push error:', err);
+        setSyncBadge('err', 'Offline');
+        if (showFeedback) showToast('Sincronizzazione non riuscita (controlla connessione)');
+      }
+    }
+
+    function attachCloudListener(user) {
+      if (unsubscribeCloud) {
+        unsubscribeCloud();
+        unsubscribeCloud = null;
+      }
+      setSyncBadge('busy', 'Sync...');
+      let initialHandled = false;
+
+      unsubscribeCloud = getUserDocRef(user.uid).onSnapshot((snap) => {
+        if (snap.exists) {
+          const remote = snap.data() || {};
+          const remoteTs = Number(remote.updatedAt) || 0;
+          const localTs = Number(state.updatedAt) || 0;
+
+          if (remote.lastDeviceId === DEVICE_ID && initialHandled) {
+            setSyncBadge('ok', 'Sync');
+            return;
+          }
+
+          if (remote.state && (remoteTs > localTs || localTs === 0)) {
+            state = { ...defaultState(), ...remote.state, updatedAt: remoteTs || Date.now() };
+            saveState({ skipCloud: true });
+            applyTheme();
+            renderAll();
+            if (initialHandled) showToast('☁️ Aggiornato da un altro dispositivo');
+          } else if (!initialHandled && localTs > remoteTs) {
+            pushStateToCloud(false);
+          }
+
+          const nowStr = new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
+          const lastEl = document.getElementById('cloudLastSync');
+          if (lastEl) lastEl.textContent = `✅ Sincronizzato in tempo reale (${nowStr})`;
+          setSyncBadge('ok', 'Sync');
+        } else {
+          pushStateToCloud(false);
+        }
+        initialHandled = true;
+      }, (err) => {
+        console.error('Cloud snapshot error:', err);
+        setSyncBadge('err', 'Offline');
+      });
+    }
+
+    function initCloudSync() {
+      if (typeof firebase === 'undefined') {
+        setSyncBadge('', 'Locale');
+        updateCloudModalUI();
+        return;
+      }
+      try {
+        if (!firebase.apps.length) {
+          firebase.initializeApp(FIREBASE_CONFIG);
+        }
+        firebaseAuth = firebase.auth();
+        firestoreDb = firebase.firestore();
+        cloudReady = true;
+
+        firestoreDb.enablePersistence({ synchronizeTabs: true }).catch(() => {});
+
+        firebaseAuth.getRedirectResult().catch((err) => {
+          if (err && err.code) showCloudError(friendlyAuthError(err));
+        });
+
+        firebaseAuth.onAuthStateChanged((user) => {
+          currentUser = user || null;
+          showCloudError('');
+          updateCloudModalUI();
+          if (currentUser) {
+            attachCloudListener(currentUser);
+          } else {
+            if (unsubscribeCloud) {
+              unsubscribeCloud();
+              unsubscribeCloud = null;
+            }
+            setSyncBadge('', 'Accedi');
+          }
+        });
+      } catch (err) {
+        console.error('Firebase init error:', err);
+        setSyncBadge('', 'Locale');
+      }
+    }
+
+    async function signInWithGoogle() {
+      showCloudError('');
+      if (!cloudReady || !firebaseAuth) {
+        showCloudError('Servizio cloud non disponibile offline. Controlla la connessione.');
+        return;
+      }
+      const provider = new firebase.auth.GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: 'select_account' });
+      try {
+        await firebaseAuth.signInWithPopup(provider);
+        showToast('Accesso con Google effettuato! Sincronizzazione attiva.');
+      } catch (err) {
+        if (err && (err.code === 'auth/popup-blocked' || err.code === 'auth/cancelled-popup-request')) {
+          try {
+            await firebaseAuth.signInWithRedirect(provider);
+            return;
+          } catch (e2) {
+            showCloudError(friendlyAuthError(e2));
+            return;
+          }
+        }
+        showCloudError(friendlyAuthError(err));
+      }
+    }
+
+    async function signInWithEmail(mode) {
+      showCloudError('');
+      if (!cloudReady || !firebaseAuth) {
+        showCloudError('Servizio cloud non disponibile offline. Controlla la connessione.');
+        return;
+      }
+      const email = (document.getElementById('authEmail').value || '').trim();
+      const pass = document.getElementById('authPassword').value || '';
+      if (!email || pass.length < 6) {
+        showCloudError('Inserisci una email valida e una password di almeno 6 caratteri.');
+        return;
+      }
+      try {
+        if (mode === 'register') {
+          await firebaseAuth.createUserWithEmailAndPassword(email, pass);
+          showToast('Account creato! Sincronizzazione attiva.');
+        } else {
+          await firebaseAuth.signInWithEmailAndPassword(email, pass);
+          showToast('Accesso effettuato! Sincronizzazione attiva.');
+        }
+        document.getElementById('authPassword').value = '';
+      } catch (err) {
+        showCloudError(friendlyAuthError(err));
+      }
+    }
+
+    function forceCloudSync() {
+      if (!currentUser) return;
+      state.updatedAt = Date.now();
+      saveState({ skipCloud: true });
+      pushStateToCloud(true);
+    }
+
+    async function signOutCloud() {
+      if (!firebaseAuth) return;
+      if (unsubscribeCloud) {
+        unsubscribeCloud();
+        unsubscribeCloud = null;
+      }
+      await firebaseAuth.signOut();
+      showToast('Disconnesso dal cloud (i dati restano salvati sul dispositivo)');
+    }
+
     /* ==================== PWA INSTALL & SW ==================== */
     if ('serviceWorker' in navigator && (location.protocol === 'http:' || location.protocol === 'https:')) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       });
     }
+
+    window.addEventListener('load', initCloudSync);
 
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
@@ -2502,6 +2978,7 @@
     // Boot
     applyTheme();
     renderAll();
+    updateCloudModalUI();
   </script>
 </body>
 </html>
