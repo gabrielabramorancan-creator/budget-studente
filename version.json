@@ -1,9 +1,10 @@
 {
-  "version": "1.7",
-  "versionCode": 8,
+  "version": "1.8",
+  "versionCode": 9,
   "apkUrl": "https://github.com/gabrielabramorancan-creator/budget-studente/releases/download/latest/BudgetStudente.apk",
   "notes": [
-    "💰 Nuovo \"Budget extra questo mese\" con tasto + nel Piano Mensile: aggiungi mance, regali o soldi in più in un attimo per aumentare subito budget disponibile e risparmi.",
-    "📊 I soldi extra aggiunti si riflettono automaticamente anche in Spese del Mese e nella Proiezione 12 Mesi."
+    "🗑️ Doppia conferma prima di eliminare una spesa (\"Confermi l'eliminazione della spesa?\") per evitare cancellazioni accidentali.",
+    "➕ Tasto + su ogni categoria in Piano Mensile per registrare una spesa direttamente in quel budget.",
+    "🗂️ Tasto rapido nella lista spese del mese per cambiare al volo tra vista cronologica (Per data) e vista raggruppata Per categoria."
   ]
 }

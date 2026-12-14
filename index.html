@@ -661,8 +661,93 @@
     .cat-amount-wrap {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       flex-shrink: 0;
+    }
+
+    .cat-add-exp-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      border: none;
+      background: var(--accent);
+      color: var(--on-accent);
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.12s, filter 0.15s;
+    }
+
+    .cat-add-exp-btn:active { transform: scale(0.92); }
+
+    .exp-list-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .exp-view-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    }
+
+    .exp-view-toggle:active { transform: scale(0.95); }
+
+    .exp-view-toggle.by-cat {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-dark);
+    }
+
+    .exp-cat-group {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface-2);
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+
+    .exp-cat-group:last-child { margin-bottom: 0; }
+
+    .exp-cat-group-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 8px;
+      margin-bottom: 4px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .exp-cat-group-title {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 800;
+      font-size: 14px;
+      min-width: 0;
+    }
+
+    .exp-cat-group .expense-item {
+      padding: 9px 0;
     }
 
     .cat-num-input {
@@ -1368,8 +1453,9 @@
         padding: 12px;
       }
       .cat-num-input {
-        width: 72px;
-        font-size: 16px;
+        width: 64px;
+        font-size: 15px;
+        padding: 6px 7px;
       }
     }
   </style>
@@ -1584,8 +1670,11 @@
               </form>
 
               <div style="margin-top:20px;">
-                <div class="section-head" style="margin-bottom:8px;">
+                <div class="exp-list-head">
                   <h3 class="section-title" style="font-size:15px;">Spese inserite nel mese</h3>
+                  <button type="button" class="exp-view-toggle" id="expViewToggle" onclick="toggleExpenseView()" title="Cambia ordine tra cronologico e per categoria">
+                    📅 Per data ⇄
+                  </button>
                   <span class="badge badge-info num" id="expCountBadge">0 spese</span>
                 </div>
                 <div id="expenseList"></div>
@@ -1895,10 +1984,60 @@
         </div>
         <button class="btn btn-danger-ghost" style="width:100%;" onclick="resetAllData()">🗑️ Azzera tutti i dati</button>
         <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--text-muted);padding-top:4px;">
-          <span>Versione <strong id="appVersionLabel">1.7</strong></span>
+          <span>Versione <strong id="appVersionLabel">1.8</strong></span>
           <button type="button" class="btn btn-ghost btn-sm" onclick="checkForAppUpdate(true)">🔍 Controlla aggiornamenti</button>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- Modal: Confirm Expense Deletion -->
+  <div class="modal-backdrop" id="confirmDeleteModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 class="modal-title">🗑️ Conferma eliminazione</h3>
+        <button class="icon-btn" onclick="closeModal('confirmDeleteModal')">✕</button>
+      </div>
+      <div class="stack">
+        <p style="font-size:15px;font-weight:700;margin:0;">Confermi l'eliminazione della spesa?</p>
+        <div class="cloud-user-card" id="confirmDeletePreview"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px;">
+          <button type="button" class="btn btn-ghost" onclick="closeModal('confirmDeleteModal')">Annulla</button>
+          <button type="button" class="btn btn-danger-ghost" style="background:var(--danger);color:#ffffff;" onclick="confirmDeleteExpense()">Elimina</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Quick Add Expense from Piano -->
+  <div class="modal-backdrop" id="quickExpenseModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 class="modal-title" id="quickExpModalTitle">➕ Aggiungi spesa</h3>
+        <button class="icon-btn" onclick="closeModal('quickExpenseModal')">✕</button>
+      </div>
+      <form onsubmit="submitQuickExpense(event)" class="stack">
+        <input type="hidden" id="quickExpCatId" />
+        <div class="privacy-box" id="quickExpCatInfo"></div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="quickExpAmount">Importo (€)</label>
+            <input id="quickExpAmount" type="number" step="0.01" min="0.01" placeholder="es. 12.50" required />
+          </div>
+          <div class="field">
+            <label for="quickExpDate">Data</label>
+            <input id="quickExpDate" type="date" required />
+          </div>
+        </div>
+        <div class="field">
+          <label for="quickExpDesc">Descrizione (opzionale)</label>
+          <input id="quickExpDesc" type="text" placeholder="es. Spesa supermercato, treno..." />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" onclick="closeModal('quickExpenseModal')">Annulla</button>
+          <button type="submit" class="btn btn-primary">+ Registra spesa</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -1995,13 +2134,14 @@
   <script>
     const STORAGE_KEY = 'budget_studente_padova_v1';
     const LAST_SEEN_VERSION_KEY = 'budget_last_seen_version';
-    const APP_VERSION = '1.7';
-    const APP_VERSION_CODE = 8;
+    const APP_VERSION = '1.8';
+    const APP_VERSION_CODE = 9;
     const VERSION_JSON_URL = 'https://gabrielabramorancan-creator.github.io/budget-studente/version.json';
     const DEFAULT_APK_URL = 'https://github.com/gabrielabramorancan-creator/budget-studente/releases/download/latest/BudgetStudente.apk';
     const WHATS_NEW_NOTES = [
-      '💰 Nuovo "Budget extra questo mese" con tasto + nel Piano Mensile: aggiungi mance, regali o entrate extra in un attimo e vedi aumentare subito budget disponibile e risparmi.',
-      '📊 Gli importi extra si riflettono automaticamente anche in Spese del Mese e nella Proiezione 12 Mesi.'
+      '🗑️ Doppia conferma prima di eliminare una spesa ("Confermi l\'eliminazione della spesa?") per evitare cancellazioni per sbaglio.',
+      '➕ Tasto + su ogni categoria nella schermata Piano per registrare una spesa al volo nel budget scelto.',
+      '🗂️ Nuovo tasto nella lista spese per passare rapidamente dalla vista cronologica (Per data) alla vista raggruppata Per categoria.'
     ];
     const MONTHS_IT = [
       'Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno',
@@ -2042,6 +2182,7 @@
         annualRange: 'rolling', // 'rolling' | 'calendar'
         annualYear: new Date().getFullYear(),
         calcMode: 'smart', // 'smart' | 'actual'
+        expenseViewMode: 'date', // 'date' | 'category'
         categories: defaultCategories(),
         monthOverrides: {},
         monthExtras: {},
@@ -2569,6 +2710,7 @@
                   aria-label="Budget ${escapeHtml(c.name)}"
                   onchange="updateCategoryBudget('${c.id}', this.value)"
                 />
+                <button type="button" class="cat-add-exp-btn" title="Aggiungi spesa in ${escapeHtml(c.name)}" aria-label="Aggiungi spesa in ${escapeHtml(c.name)}" onclick="openQuickExpenseModal('${c.id}')">+</button>
                 <button class="icon-btn" style="width:32px;height:32px;font-size:13px;" title="Modifica voce" onclick="openCategoryModal('${c.id}')">✏️</button>
               </div>
             </div>
@@ -2710,13 +2852,79 @@
         dateInput.value = ym === getCurrentMonthKey() ? getTodayISO() : `${ym}-01`;
       }
 
-      // Expense list
-      const exps = getMonthExpenses(ym).slice().sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      // Expense list (chronological by date OR grouped by category)
+      const exps = getMonthExpenses(ym).slice().sort((a, b) => {
+        const cmp = (b.date || '').localeCompare(a.date || '');
+        return cmp !== 0 ? cmp : (b.id || '').localeCompare(a.id || '');
+      });
       document.getElementById('expCountBadge').textContent = `${exps.length} ${exps.length === 1 ? 'spesa' : 'spese'}`;
+
+      const viewMode = state.expenseViewMode === 'category' ? 'category' : 'date';
+      const toggleBtn = document.getElementById('expViewToggle');
+      if (toggleBtn) {
+        toggleBtn.textContent = viewMode === 'category' ? '🗂️ Per categoria ⇄' : '📅 Per data ⇄';
+        toggleBtn.classList.toggle('by-cat', viewMode === 'category');
+      }
 
       const listEl = document.getElementById('expenseList');
       if (exps.length === 0) {
         listEl.innerHTML = `<div class="empty-state">Nessuna spesa registrata per <strong>${fmtMonthLong(ym)}</strong>.<br/>Aggiungi la tua prima spesa qui sopra!</div>`;
+      } else if (viewMode === 'category') {
+        const groupsMap = new Map();
+        for (const e of exps) {
+          const cat = state.categories.find((c) => c.id === e.categoryId);
+          const key = cat ? cat.id : '__other__';
+          if (!groupsMap.has(key)) {
+            groupsMap.set(key, {
+              cat: cat || { id: '__other__', name: 'Altre spese', icon: '💸', color: '#64748b', budget: 0 },
+              items: [],
+              total: 0
+            });
+          }
+          const g = groupsMap.get(key);
+          g.items.push(e);
+          g.total += Number(e.amount) || 0;
+        }
+
+        const orderedGroups = [];
+        for (const c of state.categories) {
+          if (groupsMap.has(c.id)) orderedGroups.push(groupsMap.get(c.id));
+        }
+        if (groupsMap.has('__other__')) orderedGroups.push(groupsMap.get('__other__'));
+
+        listEl.innerHTML = orderedGroups.map((g) => {
+          const b = Number(g.cat.budget) || 0;
+          const over = b > 0 && g.total > b;
+          const rows = g.items.map((e) => `
+            <div class="expense-item">
+              <div style="min-width:0;flex:1;">
+                <div class="cat-name" style="font-size:14px;">${escapeHtml(e.description || g.cat.name)}</div>
+                <div class="cat-hint">${e.date}</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;flex-shrink:0;">
+                <strong class="num">${fmtEur(e.amount)}</strong>
+                <button type="button" class="icon-btn" style="width:30px;height:30px;font-size:12px;" title="Elimina spesa" onclick="askDeleteExpense('${e.id}')">🗑️</button>
+              </div>
+            </div>
+          `).join('');
+
+          return `
+            <div class="exp-cat-group">
+              <div class="exp-cat-group-head">
+                <div class="exp-cat-group-title">
+                  <span class="cat-dot" style="width:28px;height:28px;font-size:15px;border-radius:8px;background:${g.cat.color}22;">${escapeHtml(g.cat.icon || '📦')}</span>
+                  <span style="overflow-wrap:anywhere;">${escapeHtml(g.cat.name)}</span>
+                  <span style="font-size:11px;color:var(--text-muted);font-weight:600;">(${g.items.length})</span>
+                </div>
+                <div style="text-align:right;flex-shrink:0;">
+                  <strong class="num ${over ? 'text-red' : 'text-green'}">${fmtEur(g.total)}</strong>
+                  ${b > 0 ? `<span style="font-size:11px;color:var(--text-muted);" class="num"> / ${fmtEur(b)}</span>` : ''}
+                </div>
+              </div>
+              ${rows}
+            </div>
+          `;
+        }).join('');
       } else {
         listEl.innerHTML = exps.map((e) => {
           const cat = state.categories.find((c) => c.id === e.categoryId);
@@ -2734,7 +2942,7 @@
               </div>
               <div style="display:flex;align-items:center;gap:10px;flex-shrink:0;">
                 <strong class="num">${fmtEur(e.amount)}</strong>
-                <button class="icon-btn" style="width:30px;height:30px;font-size:12px;" title="Elimina spesa" onclick="deleteExpense('${e.id}')">🗑️</button>
+                <button type="button" class="icon-btn" style="width:30px;height:30px;font-size:12px;" title="Elimina spesa" onclick="askDeleteExpense('${e.id}')">🗑️</button>
               </div>
             </div>
           `;
@@ -2818,6 +3026,86 @@
       document.getElementById('expDesc').value = '';
       showToast(`Spesa di ${fmtEur(amount)} aggiunta!`);
       renderAll();
+    }
+
+    let pendingDeleteExpenseId = null;
+
+    function toggleExpenseView() {
+      state.expenseViewMode = state.expenseViewMode === 'category' ? 'date' : 'category';
+      saveState();
+      renderSpese();
+    }
+
+    function openQuickExpenseModal(catId) {
+      const cat = state.categories.find((c) => c.id === catId);
+      if (!cat) return;
+      const curYm = getCurrentMonthKey();
+      const summary = getMonthSummary(curYm, 'actual');
+      const spent = summary.spentByCat[cat.id] || 0;
+      const budget = Number(cat.budget) || 0;
+
+      document.getElementById('quickExpCatId').value = cat.id;
+      document.getElementById('quickExpModalTitle').textContent = `➕ ${cat.icon || '💸'} ${cat.name}`;
+      document.getElementById('quickExpCatInfo').innerHTML =
+        `<strong>${fmtMonthLong(curYm)}:</strong> speso <strong>${fmtEur(spent)}</strong> su <strong>${fmtEur(budget)}</strong> di budget`;
+      document.getElementById('quickExpAmount').value = '';
+      document.getElementById('quickExpDesc').value = '';
+      document.getElementById('quickExpDate').value = getTodayISO();
+      openModal('quickExpenseModal');
+      setTimeout(() => {
+        const inp = document.getElementById('quickExpAmount');
+        if (inp) inp.focus();
+      }, 60);
+    }
+
+    function submitQuickExpense(ev) {
+      ev.preventDefault();
+      const categoryId = document.getElementById('quickExpCatId').value;
+      const amount = Number(document.getElementById('quickExpAmount').value);
+      const description = document.getElementById('quickExpDesc').value.trim();
+      const date = document.getElementById('quickExpDate').value;
+      if (!categoryId || !amount || amount <= 0 || !date) return;
+
+      const cat = state.categories.find((c) => c.id === categoryId);
+      const month = date.slice(0, 7);
+      state.expenses.push({
+        id: 'exp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        amount,
+        categoryId,
+        description,
+        date,
+        month
+      });
+      state.selectedMonth = month;
+      saveState();
+      closeModal('quickExpenseModal');
+      showToast(`Spesa di ${fmtEur(amount)} aggiunta a ${cat ? cat.name : 'categoria'}!`);
+      renderAll();
+    }
+
+    function askDeleteExpense(id) {
+      const exp = state.expenses.find((e) => e.id === id);
+      if (!exp) return;
+      pendingDeleteExpenseId = id;
+      const cat = state.categories.find((c) => c.id === exp.categoryId);
+      const icon = cat ? cat.icon : '💸';
+      const catName = cat ? cat.name : 'Altra spesa';
+      document.getElementById('confirmDeletePreview').innerHTML = `
+        <div style="min-width:0;">
+          <div style="font-weight:800;font-size:14px;overflow-wrap:anywhere;">${escapeHtml(icon)} ${escapeHtml(exp.description || catName)}</div>
+          <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">${escapeHtml(catName)} • ${exp.date}</div>
+        </div>
+        <strong class="num" style="flex-shrink:0;font-size:15px;">${fmtEur(exp.amount)}</strong>
+      `;
+      openModal('confirmDeleteModal');
+    }
+
+    function confirmDeleteExpense() {
+      if (!pendingDeleteExpenseId) return;
+      const id = pendingDeleteExpenseId;
+      pendingDeleteExpenseId = null;
+      closeModal('confirmDeleteModal');
+      deleteExpense(id);
     }
 
     function deleteExpense(id) {
